@@ -1,7 +1,7 @@
 /*
- * Home do site (pen.dev: "Home · site Perene", versão sem o Pepe)
+ * Home do site (pen.dev: "Home · site Perene")
  * Estrutura: primeira dobra ciano com recorte -> como funciona -> recursos
- *            -> impacto -> quem somos -> chamada final -> rodapé
+ *            -> impacto -> Pepe -> quem somos -> chamada final -> rodapé
  */
 
 .home {
@@ -418,6 +418,19 @@
 
 .home-recurso div { display: grid; gap: var(--espaco-2); }
 
+/* etiqueta de recurso que ainda não está pronto */
+.home-em-breve {
+    display: inline-block;
+    padding: var(--espaco-1) var(--espaco-2);
+    border-radius: var(--raio-pilula);
+    background: var(--amarelo-claro);
+    color: var(--cor-aviso-texto);
+    font-family: var(--fonte-texto);
+    font-size: var(--texto-xs);
+    font-weight: var(--peso-forte);
+    vertical-align: middle;
+}
+
 /* linha 1: Visão geral larga + 2 cartões; linha 2: Equipe + Indicadores, metade cada */
 .home-recurso--largo,
 .home-recursos > :nth-child(4) { grid-column: span 4; }
@@ -501,6 +514,93 @@
 .home-numeros__rotulo {
     font-size: var(--texto-l);
     font-weight: var(--peso-forte);
+}
+
+/* ------------------------------------------------------------------
+ * Conheça o Pepe
+ * ------------------------------------------------------------------ */
+
+.home-pepe {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    align-items: center;
+    gap: var(--espaco-9);
+}
+
+.home-pepe__palco { position: relative; }
+
+.home-pepe__boneco {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 50%;
+    background: var(--cor-marca-suave);
+}
+
+.home-pepe__boneco img { width: 70%; }
+
+/* só uma pose aparece por vez */
+.home-pepe__normal,
+.home-pepe--respondendo .home-pepe__acenando { display: none; }
+.home-pepe--respondendo .home-pepe__normal { display: block; }
+
+.home-pepe__boneco--balanca img { animation: pepe-balanca 500ms ease; }
+
+@keyframes pepe-balanca {
+    25% { transform: rotate(-8deg); }
+    75% { transform: rotate(8deg); }
+}
+
+.home-pepe__oi {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: var(--espaco-3) var(--espaco-4);
+    border-radius: 24px 24px 24px 6px;
+    background: var(--cor-superficie);
+    box-shadow: var(--home-sombra-flutuante);
+    color: var(--cor-primaria);
+    font-family: var(--fonte-titulo);
+    font-size: 26px;
+    line-height: 1;
+}
+
+.home-pepe__texto { display: grid; gap: 20px; }
+
+.home-pepe__fala {
+    display: flex;
+    align-items: center;
+    min-height: 132px;
+    padding: var(--espaco-4) 28px;
+    border-radius: 28px 28px 28px 6px;
+    background: var(--cor-superficie);
+    font-size: var(--home-texto-apoio);
+    line-height: 1.55;
+}
+
+.home-pepe__conversar { justify-self: start; }
+
+.home-pepe__perguntas { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.home-pepe__pergunta {
+    min-height: var(--area-toque);
+    padding: 0 18px;
+    border: 1.5px solid var(--cor-linha);
+    border-radius: var(--raio-pilula);
+    background: var(--cor-superficie);
+    color: var(--cor-primaria);
+    font-size: var(--texto-s);
+    font-weight: var(--peso-forte);
+}
+
+.home-pepe__pergunta:hover { border-color: var(--cor-primaria); }
+
+.home-pepe__pergunta[aria-pressed="true"] {
+    border-color: var(--cor-primaria);
+    background: var(--cor-marca-suave);
+    color: var(--cor-texto);
 }
 
 /* ------------------------------------------------------------------
@@ -622,6 +722,8 @@
     .home-hero__cartoes { display: none; }
     .home-menu__links { display: none; }
     .home-recursos > * { grid-column: span 3 !important; }
+    .home-pepe { grid-template-columns: 1fr; }
+    .home-pepe__palco { width: min(280px, 100%); margin-inline: auto; }
 }
 
 @media (max-width: 720px) {
@@ -664,5 +766,7 @@
     .home-final { padding: var(--espaco-6) var(--espaco-5); }
     .home-impacto { padding-inline: var(--espaco-4); }
     .home-rodape { padding-inline: var(--espaco-4); }
+    .home-pepe { gap: var(--espaco-6); }
+    .home-pepe__perguntas { flex-direction: column; }
     .home-rodape__colunas { flex-wrap: wrap; gap: var(--espaco-6); }
 }

@@ -1,5 +1,7 @@
 from django.db.models import Q
+from django.urls import reverse
 
+from . import pepe as falas
 from .models import Notificacao
 from .utils import mercado_do_usuario                                   # 9.4
 
@@ -19,4 +21,42 @@ def notificacoes(request):
     return {
         'notificacoes': visiveis[:10],
         'notificacoes_novas': visiveis.exclude(lida_por=request.user).count(),
+    }
+
+
+def url_do_link(destino):
+    """'funcionarios', 'index#quem-somos' ou 'mailto:...' vira um endereço."""
+    if destino.startswith('mailto:'):
+        return destino
+    rota, _, ancora = destino.partition('#')
+    return reverse(rota) + (f'#{ancora}' if ancora else '')
+
+
+def para_o_template(pergunta):
+    """Acrescenta os endereços: o do botão (link) e o dos dados (funcao)."""
+    pronta = dict(pergunta)
+    if 'link' in pergunta:
+        texto, destino = pergunta['link']
+        pronta.update(link_texto=texto, link_url=url_do_link(destino))
+    if 'funcao' in pergunta:
+        pronta['dados_url'] = reverse('pepe_resposta', args=[pergunta['id']])
+    return pronta
+
+
+def pepe(request):
+    """Falas do Pepe para os templates (ver perene/pepe.py)."""
+    abertura = falas.ABERTURA_VISITANTE
+    if request.user.is_authenticated:
+        abertura = falas.ABERTURA_LOGADO.format(nome=request.user.first_name or request.user.username)
+
+    return {
+        'pepe_apresentacao': falas.APRESENTACAO,
+        'pepe_brincadeiras': falas.BRINCADEIRAS,
+        'pepe_perguntas_home': [p for p in falas.PERGUNTAS if p.get('na_home')],
+        'pepe_abertura': abertura,
+        'pepe_convite': falas.CONVITE,
+        'pepe_despedida': falas.DESPEDIDA,
+        'pepe_carregando': falas.CARREGANDO,
+        'pepe_erro': falas.ERRO,
+        'pepe_perguntas': [para_o_template(p) for p in falas.perguntas_para(falas.papel_de(request.user))],
     }

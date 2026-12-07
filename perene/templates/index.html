@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="{% static 'css/base/reset.css' %}">
     <link rel="stylesheet" href="{% static 'css/base/tipografia.css' %}">
     <link rel="stylesheet" href="{% static 'css/componentes/botao.css' %}">
+    <link rel="stylesheet" href="{% static 'css/componentes/pepe.css' %}">
     <link rel="stylesheet" href="{% static 'css/paginas/home.css' %}">
 </head>
 <body class="home">
@@ -43,6 +44,7 @@
                 <li><a href="#como-funciona" class="home-menu__link">Como funciona</a></li>
                 <li><a href="#recursos" class="home-menu__link">Recursos</a></li>
                 <li><a href="#impacto" class="home-menu__link">Impacto</a></li>
+                <li><a href="#pepe" class="home-menu__link">Pepe</a></li>
                 <li><a href="#quem-somos" class="home-menu__link">Quem somos</a></li>
             </ul>
 
@@ -199,7 +201,7 @@
             <article class="home-recurso">
                 <span class="home-gota home-gota--ciano"><svg width="24" height="24" aria-hidden="true"><use href="#icon-heart"/></svg></span>
                 <div>
-                    <h3>Doações para o bairro</h3>
+                    <h3>Doações para o bairro <span class="home-em-breve">em breve</span></h3>
                     <p>Separe os lotes que vão vencer, escolha a instituição e avise pelo WhatsApp em um toque.</p>
                 </div>
             </article>
@@ -245,6 +247,34 @@
                 <span>medidos sem jargão, mês a mês.</span>
             </li>
         </ul>
+    </section>
+
+    <!-- ===================== Conheça o Pepe (falas em perene/pepe.py) ===================== -->
+    <section class="home-secao home-pepe" id="pepe" aria-labelledby="titulo-pepe" data-pepe-home>
+        <div class="home-pepe__palco">
+            <button type="button" class="home-pepe__boneco" data-pepe-boneco aria-label="Tocar no Pepe">
+                <img class="home-pepe__acenando" src="{% static 'images/pepe/pepe-acenando.png' %}" alt="">
+                <img class="home-pepe__normal" src="{% static 'images/pepe/pepe.png' %}" alt="">
+            </button>
+            <p class="home-pepe__oi" data-pepe-oi data-ao-responder="Boa pergunta!" aria-live="polite">Oiê!</p>
+        </div>
+
+        <div class="home-pepe__texto">
+            <p class="home-chamada">Conheça o Pepe</p>
+            <h2 id="titulo-pepe" class="home-titulo">Uma dúvida? O Pepe explica</h2>
+            <p class="home-pepe__fala" data-pepe-fala aria-live="polite">{{ pepe_apresentacao }}</p>
+
+            <div class="home-pepe__perguntas">
+                {% for p in pepe_perguntas_home %}
+                <button type="button" class="home-pepe__pergunta" aria-pressed="false" data-resposta="{{ p.resposta }}">{{ p.pergunta }}</button>
+                {% endfor %}
+            </div>
+
+            <button type="button" class="botao home-pepe__conversar" data-pepe-abrir>
+                <svg width="18" height="18" aria-hidden="true"><use href="#icon-message"/></svg>
+                Conversar com o Pepe
+            </button>
+        </div>
     </section>
 
     <!-- ===================== Quem somos ===================== -->
@@ -363,5 +393,9 @@
     </div>
 </footer>
 
+{% include "pepe.html" %}
+
+{{ pepe_brincadeiras|json_script:"pepe-brincadeiras" }}
+<script src="{% static 'js/pepe.js' %}"></script>
 </body>
 </html>

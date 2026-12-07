@@ -144,6 +144,7 @@ from django.views.decorators.http import require_POST
 
 from .decorators import gestor_required
 from .models import Notificacao
+from .utils import mercado_do_usuario
 
 GRUPOS_NOTIFICACAO = [
     ('estoque', 'Estoque', 'icon-box'),
@@ -153,9 +154,10 @@ GRUPOS_NOTIFICACAO = [
 
 
 def notificacoes_visiveis(user):
-    """As notificações para todos (sem destinatário) ou só para este usuário."""
-    # TODO: filtrar por mercado (História 9)
-    return Notificacao.objects.filter(Q(destinatario__isnull=True) | Q(destinatario=user))
+    """As do mercado do usuário: para todos (sem destinatário) ou só para ele."""
+    return Notificacao.objects.filter(mercado=mercado_do_usuario(user)).filter(
+        Q(destinatario__isnull=True) | Q(destinatario=user)
+    )
 
 
 @login_required
@@ -209,6 +211,7 @@ def enviar_comunicado(request):
             mensagem=mensagem,
             publico=publico,
             autor=request.user,
+            mercado=mercado_do_usuario(request.user),
         )
         messages.success(request, 'Comunicado enviado para a equipe.')
     return redirect('notificacoes')
@@ -220,8 +223,7 @@ def enviar_comunicado(request):
 
 from django.utils import timezone
 
-from estoque.models import Lote, Produto
-from funcionarios.models import Tarefa
+from .situacao import situacao_do_mercado
 
 
 def saudacao():
@@ -235,68 +237,46 @@ def saudacao():
 
 @login_required
 def visao_geral(request):
-    # TODO: filtrar por mercado (História 9)
     agora = timezone.localtime()
 
-    produtos = list(Produto.objects.prefetch_related('lotes'))
-    com_lotes = [p for p in produtos if p.situacao != 'sem_lotes']
+    situacao = situacao_do_mercado(mercado_do_usuario(request.user))
+
+    com_lotes = [p for p in situacao['produtos'] if p.situacao != 'sem_lotes']
     em_dia = [p for p in com_lotes if p.situacao == 'ok']
     pct_em_dia = round(len(em_dia) / len(com_lotes) * 100) if com_lotes else 0
-
-    lotes = list(Lote.objects.select_related('produto'))
-    criticos = [l for l in lotes if l.situacao == 'critico']
-    atencao = [l for l in lotes if l.situacao == 'atencao']
-    abaixo_minimo = [p for p in produtos if p.estoque_minimo and p.quantidade_total < p.estoque_minimo]
-    registrados_mes = [l for l in lotes
+    registrados_mes = [l for l in situacao['lotes']
                        if l.criado_em.year == agora.year and l.criado_em.month == agora.month]
-
-    tarefas = list(Tarefa.objects.select_related('responsavel__usuario').order_by('horario'))
-    pendentes = [t for t in tarefas if not t.concluida]
-    # sem campo de data, "atrasada" = horário de hoje já passou e não foi feita
-    atrasadas = [t for t in pendentes if t.horario and t.horario < agora.time()]
-
-    prioridades = []
-    if criticos:
-        prioridades.append({
-            'tom': 'critico', 'icone': 'icon-box',
-            'titulo': f'{len(criticos)} lote(s) vencido(s) ou avariado(s)',
-            'texto': ', '.join(sorted({l.produto.nome for l in criticos})[:3]),
-            'acao': 'Ver lotes', 'url': reverse('lista_produtos') + '?status=critico',
-        })
-    if atencao:
-        prioridades.append({
-            'tom': 'atencao', 'icone': 'icon-clock',
-            'titulo': f'{len(atencao)} lote(s) pedem atenção',
-            'texto': 'Vencem logo ou o produto está com estoque baixo.',
-            'acao': 'Ver lotes', 'url': reverse('lista_produtos') + '?status=atencao',
-        })
-    for p in abaixo_minimo[:2]:
-        prioridades.append({
-            'tom': 'atencao', 'icone': 'icon-box',
-            'titulo': f'{p.nome} abaixo do mínimo',
-            'texto': f'Restam {p.quantidade_total} {p.unidade or "un."} · mínimo {p.estoque_minimo}',
-            'acao': 'Registrar lote', 'url': reverse('adicionar_lote', args=[p.id]),
-        })
-    if atrasadas:
-        prioridades.append({
-            'tom': 'equipe', 'icone': 'icon-clock',
-            'titulo': f'{len(atrasadas)} tarefa(s) atrasada(s)',
-            'texto': 'Passaram do horário e não foram concluídas.',
-            'acao': 'Ver tarefas', 'url': reverse('funcionarios'),
-        })
 
     return render(request, 'visao_geral.html', {
         'saudacao': saudacao(),
         'pct_em_dia': pct_em_dia,
         'total_em_dia': len(em_dia),
         'total_com_lotes': len(com_lotes),
-        'criticos': len(criticos),
-        'atencao': len(atencao),
-        'abaixo_minimo': len(abaixo_minimo),
+        'criticos': len(situacao['criticos']),
+        'atencao': len(situacao['atencao']),
+        'abaixo_minimo': len(situacao['abaixo_minimo']),
         'registrados_mes': len(registrados_mes),
-        'prioridades': prioridades,
-        'tarefas_total': len(tarefas),
-        'tarefas_feitas': len(tarefas) - len(pendentes),
-        'proximas_tarefas': pendentes[:3],
+        'prioridades': situacao['prioridades'],
+        'tarefas_total': len(situacao['tarefas']),
+        'tarefas_feitas': len(situacao['tarefas']) - len(situacao['pendentes']),
+        'proximas_tarefas': situacao['pendentes'][:3],
         'pagina_atual': 'visao_geral',
     })
+
+
+# ---------------------------------------------------------------------------
+# Pepe: respostas com dados do mercado (falas e funções em pepe.py)
+# ---------------------------------------------------------------------------
+
+from django.http import JsonResponse
+
+from .pepe import papel_de, perguntas_para
+
+
+@login_required
+def pepe_resposta(request, pergunta_id):
+    """Chama a função da pergunta, se ela existir e for para o papel da pessoa."""
+    for pergunta in perguntas_para(papel_de(request.user)):
+        if pergunta['id'] == pergunta_id and 'funcao' in pergunta:
+            return JsonResponse(pergunta['funcao'](request.user))
+    raise Http404

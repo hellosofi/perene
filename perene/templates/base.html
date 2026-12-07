@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="{% static 'css/componentes/botao.css' %}">
     <link rel="stylesheet" href="{% static 'css/componentes/notificacoes.css' %}">
     <link rel="stylesheet" href="{% static 'css/layout/casca.css' %}">
+    <link rel="stylesheet" href="{% static 'css/componentes/pepe.css' %}">
     {% block estilos %}{% endblock %}
 </head>
 <body class="app">
@@ -159,7 +160,10 @@
 
 </div>
 
+{% include "pepe.html" with flutuante=True %}
+
 <script src="{% static 'js/notificacoes.js' %}"></script>
+<script src="{% static 'js/pepe.js' %}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,257 @@
+/*
+ * Chat do Pepe (pen.dev: "Pepe — Componentes" e telas 11)
+ *
+ *   .pepe__canto       botão flutuante e convite, no canto da tela
+ *   .pepe__janela      a janela do chat (<dialog>); no celular ocupa a tela toda
+ *   .pepe__conversa    a lista de perguntas ou a resposta
+ *   .pepe__fala        balão do Pepe
+ *   .pepe__pessoa      balão de quem perguntou
+ *   .pepe__opcao       uma pergunta
+ *   .pepe__item        uma linha da resposta com dados do mercado
+ */
+
+.pepe [hidden] { display: none; }
+
+/* botão flutuante: no celular fica acima do menu inferior */
+.pepe__canto {
+    position: fixed;
+    right: var(--espaco-4);
+    bottom: calc(var(--altura-menu-inferior) + var(--espaco-4));
+    z-index: var(--camada-menu);
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+}
+
+.pepe__botao {
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    padding: 0;
+    border: 3px solid var(--cor-superficie);
+    border-radius: 50%;
+    background: var(--amarelo);
+    box-shadow: var(--home-sombra-flutuante);
+}
+
+.pepe__botao img { width: 48px; transition: transform var(--transicao); }
+.pepe__botao:hover img { transform: rotate(-8deg); }
+
+.pepe__convite {
+    display: none;
+    align-items: center;
+    gap: var(--espaco-1);
+    padding-left: var(--espaco-4);
+    border-radius: 20px 20px 6px 20px;
+    background: var(--cor-superficie);
+    box-shadow: var(--home-sombra-flutuante);
+    font-size: var(--texto-s);
+    font-weight: var(--peso-forte);
+}
+
+.pepe__convite-fechar {
+    display: grid;
+    place-items: center;
+    width: var(--area-toque);
+    height: var(--area-toque);
+    border: none;
+    background: none;
+    color: var(--cor-texto-suave);
+}
+
+/* janela */
+.pepe__janela {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: none;
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+}
+
+.pepe__janela[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.pepe__janela::backdrop { background: transparent; }
+
+.pepe__topo {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--espaco-3);
+    padding: 14px var(--espaco-4);
+    background: var(--cor-primaria);
+    color: var(--cor-texto-invertido);
+}
+
+.pepe__foto {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+}
+
+.pepe__nome {
+    color: inherit;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.pepe__papel { font-size: var(--texto-s); }
+
+.pepe__fechar {
+    display: grid;
+    place-items: center;
+    width: var(--area-toque);
+    height: var(--area-toque);
+    margin-left: auto;
+    border: none;
+    border-radius: 50%;
+    background: var(--home-cor-vidro);
+}
+
+.pepe__topo :focus-visible { outline-color: var(--cor-texto-invertido); }
+
+.pepe__conversa {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    padding: 20px var(--espaco-4);
+    overflow-y: auto;
+}
+
+.pepe__fala {
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    gap: var(--espaco-2);
+    margin-bottom: var(--espaco-1);
+}
+
+.pepe__fala img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+}
+
+.pepe__fala p {
+    flex: 1;
+    padding: var(--espaco-3) 14px;
+    border-radius: 18px 18px 18px 6px;
+    background: var(--cor-marca-suave);
+    font-size: var(--texto-s);
+}
+
+.pepe__pessoa {
+    flex: none;
+    align-self: flex-end;
+    padding: var(--espaco-3) 14px;
+    border-radius: 18px 18px 6px 18px;
+    background: var(--cor-cartao-escuro);
+    color: var(--cor-texto-invertido);
+    font-size: var(--texto-s);
+}
+
+.pepe__opcao {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--area-toque);
+    padding: 0 var(--espaco-4);
+    border: 1.5px solid var(--cor-linha);
+    border-radius: var(--raio-pilula);
+    background: var(--cor-superficie);
+    color: var(--cor-primaria);
+    font-size: var(--texto-s);
+    font-weight: var(--peso-forte);
+    text-align: left;
+}
+
+.pepe__opcao:hover { border-color: var(--cor-primaria); }
+
+.pepe__arte {
+    flex: none;
+    align-self: center;
+    width: 160px;
+}
+
+.pepe__itens {
+    display: grid;
+    flex: none;
+    gap: var(--espaco-2);
+}
+
+.pepe__item {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3);
+    border-radius: var(--raio-m);
+    background: var(--cor-superficie-suave);
+    color: var(--cor-texto);
+}
+
+.pepe__item:hover { text-decoration: none; }
+
+.pepe__item-icone {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50% 50% 50% 16%;
+    background: var(--cor-marca-suave);
+}
+
+.pepe__item-icone--critico { background: var(--laranja); }
+.pepe__item-icone--atencao { background: var(--amarelo); }
+
+.pepe__item strong,
+.pepe__item small { display: block; }
+
+.pepe__item strong { font-size: var(--texto-s); }
+
+.pepe__item small {
+    color: var(--cor-texto-suave);
+    font-size: var(--texto-xs);
+    font-weight: var(--peso-normal);
+}
+
+.pepe__rodape {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    padding: 6px;
+    border-top: var(--borda-fina) solid var(--cor-linha);
+}
+
+/* espaço para o botão não cobrir o fim da tela */
+.casca__conteudo { padding-bottom: calc(var(--altura-menu-inferior) + 100px); }
+
+@media (min-width: 1024px) {
+    .casca__conteudo { padding-bottom: 72px; }
+
+    .pepe__canto {
+        right: var(--espaco-6);
+        bottom: var(--espaco-6);
+    }
+
+    .pepe__convite { display: flex; }
+}
+
+@media (min-width: 720px) {
+    .pepe__janela {
+        inset: auto var(--espaco-6) var(--espaco-6) auto;
+        width: 384px;
+        height: min(620px, calc(100dvh - 2 * var(--espaco-6)));
+        margin: 0;
+        border-radius: var(--raio-l);
+        box-shadow: var(--home-sombra-flutuante);
+    }
+}

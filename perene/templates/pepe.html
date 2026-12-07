@@ -1,0 +1,63 @@
+{% load static %}
+{# Chat do Pepe. As falas ficam em perene/pepe.py. Use flutuante=True para mostrar o botão redondo. #}
+<div class="pepe" data-pepe-chat>
+
+    {% if flutuante %}
+    <div class="pepe__canto">
+        <p class="pepe__convite" data-pepe-convite data-despedida="{{ pepe_despedida }}" hidden>
+            <span data-pepe-convite-texto role="status">{{ pepe_convite }}</span>
+            <button type="button" class="pepe__convite-fechar" data-pepe-dispensar aria-label="Fechar o convite do Pepe">
+                <svg width="16" height="16" aria-hidden="true"><use href="#icon-close"/></svg>
+            </button>
+        </p>
+        <button type="button" class="pepe__botao" data-pepe-abrir aria-label="Falar com o Pepe">
+            <img src="{% static 'images/pepe/pepe-acenando.png' %}" alt="">
+        </button>
+    </div>
+    {% endif %}
+
+    <dialog class="pepe__janela" data-pepe-janela aria-labelledby="pepe-nome">
+        <header class="pepe__topo">
+            <img src="{% static 'images/pepe/pepe-rosto.png' %}" alt="" class="pepe__foto">
+            <div>
+                <h2 id="pepe-nome" class="pepe__nome">Pepe</h2>
+                <p class="pepe__papel">Assistente virtual do Perene</p>
+            </div>
+            <button type="button" class="pepe__fechar" data-pepe-fechar aria-label="Fechar">
+                <svg width="20" height="20" aria-hidden="true"><use href="#icon-close"/></svg>
+            </button>
+        </header>
+
+        <div class="pepe__conversa" data-pepe-inicio>
+            <div class="pepe__fala">
+                <img src="{% static 'images/pepe/pepe-rosto.png' %}" alt="">
+                <p>{{ pepe_abertura }}</p>
+            </div>
+            {% for p in pepe_perguntas %}
+            <button type="button" class="pepe__opcao" data-pepe-pergunta
+                    {% if p.dados_url %}data-url="{{ p.dados_url }}"{% else %}data-resposta="{{ p.resposta }}"{% endif %}
+                    {% if p.link %}data-link-texto="{{ p.link_texto }}" data-link-url="{{ p.link_url }}"{% endif %}>
+                <svg width="18" height="18" aria-hidden="true"><use href="#{{ p.icone }}"/></svg>
+                <span>{{ p.pergunta }}</span>
+            </button>
+            {% endfor %}
+        </div>
+
+        <div class="pepe__conversa" data-pepe-resposta data-carregando="{{ pepe_carregando }}" data-erro="{{ pepe_erro }}" hidden>
+            <p class="pepe__pessoa" data-pepe-escolhida></p>
+            <img src="{% static 'images/pepe/pepe.png' %}" alt="" class="pepe__arte" data-pepe-arte hidden>
+            <div class="pepe__fala">
+                <img src="{% static 'images/pepe/pepe-rosto.png' %}" alt="">
+                <p data-pepe-texto role="status"></p>
+            </div>
+            <div class="pepe__itens" data-pepe-itens></div>
+            <a class="botao botao--largo" data-pepe-link hidden></a>
+            <button type="button" class="botao botao--contorno botao--largo" data-pepe-tentar hidden>Tentar de novo</button>
+        </div>
+
+        <footer class="pepe__rodape">
+            <button type="button" class="botao-texto" data-pepe-agora-nao>Agora não</button>
+            <button type="button" class="botao-texto" data-pepe-voltar hidden>Ver todas as perguntas</button>
+        </footer>
+    </dialog>
+</div>
