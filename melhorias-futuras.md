@@ -9,3 +9,10 @@ Mudanças e correções planejadas para o Perene.
 
 - [ ] Aba de doação, para acompanhar e controlar o que está sendo doado
 - [ ] Código de uso único para o cadastro do mercado, liberado pelo admin do Django
+- [ ] Fluidez ao descer a página/clicar nos links
+- [ ] Refazer o formulário "Novo produto"
+- [ ] Repensar o fluxo de entrada no estoque
+- [ ] Repensar sistema de categorias dos produtos
+- [ ] Montar lógica para alimentos perecíveis
+- [ ] Repensar separação de lotes avariados
+
