@@ -22,3 +22,5 @@ class TarefaForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['responsavel'].empty_label = 'Sem responsável'
+        self.fields['responsavel'].label_from_instance = lambda perfil: perfil.nome
+        

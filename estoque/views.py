@@ -9,7 +9,8 @@ from django.contrib.auth.decorators import login_required
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from .models import Produto, Lote
-from perene.utils import mercado_do_usuario
+from perene.pepe import CHEGADA
+from perene.utils import em_demo, mercado_do_usuario
 
 def contexto_lista(request):
     query = request.GET.get('q', '')
@@ -104,6 +105,15 @@ def contexto_lista(request):
 @login_required  # requer login
 def lista_produtos(request):
     contexto = contexto_lista(request)
+
+    # modo teste: o lote que acabou de chegar (ver chegada_lote em perene/views.py)
+    chegada = request.session.pop('chegada', None)
+    if chegada:
+        contexto['chegou'] = chegada['lote']
+        contexto['chegada_explicacao'] = CHEGADA['modelos'][chegada['modelo']]['explicacao']
+        if request.user.perfil.papel == 'funcionario':
+            contexto['chegada_explicacao'] += ' ' + CHEGADA['equipe']
+
     return render(request, 'estoque/lista_produtos.html', contexto)
 
 @login_required
@@ -126,6 +136,9 @@ from .forms import LoteForm, ProdutoForm
 
 @login_required
 def adicionar_lote(request, produto_id):
+    if em_demo(request.user):  # no modo teste, só entram os lotes prontos
+        return redirect('chegada_lote')
+
     produto = get_object_or_404(                                 # 9.6
         Produto, pk=produto_id, mercado=mercado_do_usuario(request.user)
     )

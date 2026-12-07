@@ -1,0 +1,38 @@
+{% load static %}
+{# Faixa do Descubra (pen.dev: telas 13 a 13i). Quem lê é um gestor conhecendo o Perene, mesmo na visão da equipe. #}
+<div class="topo-demo">
+    <form method="post" action="{% url 'sair' %}" class="faixa-demo{% if user.perfil.papel == 'funcionario' %} faixa-demo--equipe{% endif %}" aria-label="Modo teste">
+        {% csrf_token %}
+        <div class="faixa-demo__aviso">
+            <span class="pepe-circulo"><img src="{% static 'images/pepe/pepe-acenando.png' %}" alt=""></span>
+            {% if user.perfil.papel == 'funcionario' %}
+            <p><strong>É isto que a sua equipe vê</strong><br>Você está na conta da {{ user.first_name }}, de teste.</p>
+            {% else %}
+            <p><strong>Modo teste</strong><br>Os dados são fictícios.</p>
+            {% endif %}
+        </div>
+
+        <div class="faixa-demo__acoes">
+            {% if user.perfil.papel == 'funcionario' %}
+            <button type="submit" formaction="{% url 'trocar_papel' %}" class="botao faixa-demo__botao">Voltar para gestor</button>
+            <a href="{% url 'chegada_lote' %}" class="botao botao--contorno faixa-demo__botao faixa-demo__botao--contorno">Receber um lote</a>
+            {% else %}
+            <a href="{% url 'chegada_lote' %}" class="botao faixa-demo__botao">Receber um lote</a>
+            <button type="submit" formaction="{% url 'trocar_papel' %}" class="botao botao--contorno faixa-demo__botao faixa-demo__botao--contorno">Ver como funcionário</button>
+            {% endif %}
+            <button type="submit" name="next" value="{% url 'cadastro_gestor' %}" class="faixa-demo__link faixa-demo__link--conta">Criar conta</button>
+            <button type="submit" class="faixa-demo__link faixa-demo__link--sair">Sair do teste</button>
+        </div>
+    </form>
+
+    {% if user.perfil.papel == 'funcionario' %}
+    <details class="faixa-demo__contexto"{% if request.GET.trocou %} open{% endif %}>
+        <summary>O que muda para a sua equipe?</summary>
+        <ul>
+            <li><strong>A equipe faz</strong> Consulta o estoque, registra lotes e marca as próprias tarefas como feitas.</li>
+            <li><strong>Só você faz</strong> Cria tarefas, convida pessoas e envia comunicados.</li>
+            <li><strong>Você ganha</strong> Cada lote que a equipe registra aparece na hora na sua conta.</li>
+        </ul>
+    </details>
+    {% endif %}
+</div>

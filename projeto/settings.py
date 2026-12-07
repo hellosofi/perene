@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'whitenoise.runserver_nostatic',  # no runserver, o navegador sempre confere se o CSS mudou
     'django.contrib.staticfiles',
 ]
 
@@ -73,6 +74,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'perene.context_processors.notificacoes',
+                'perene.context_processors.pepe',
             ],
         },
     },

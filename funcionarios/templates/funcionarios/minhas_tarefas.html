@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% comment %} Tela do funcionário (pen.dev: 08b). Tocar numa tarefa conclui; tocar de novo desfaz. {% endcomment %}
+
+{% block titulo %}Minhas tarefas — Perene{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="{% static 'css/componentes/etiqueta.css' %}">
+<link rel="stylesheet" href="{% static 'css/componentes/indicador.css' %}">
+<link rel="stylesheet" href="{% static 'css/componentes/progresso.css' %}">
+<link rel="stylesheet" href="{% static 'css/paginas/equipe.css' %}">
+{% endblock %}
+
+{% block conteudo %}
+<div class="equipe">
+
+    <header>
+        <h1 class="equipe__titulo">Minhas tarefas</h1>
+        <p class="equipe__subtitulo">{% now "l, j \d\e F" %}</p>
+    </header>
+
+    <section class="indicador indicador--destaque" aria-label="Resumo">
+        <span class="indicador__numero">{{ feitas|length }} de {{ total }}</span>
+        <span class="indicador__detalhe">
+            {% if not total %}Nenhuma tarefa para você por enquanto.{% elif a_fazer %}feitas · falta{{ a_fazer|length|pluralize:",m" }} {{ a_fazer|length }}{% else %}Tudo feito. Bom trabalho!{% endif %}
+        </span>
+        <progress class="progresso" value="{{ feitas|length }}" max="{{ total|default:1 }}"></progress>
+    </section>
+
+    {% if a_fazer %}
+    <section class="minhas-tarefas" aria-labelledby="titulo-a-fazer">
+        <h2 id="titulo-a-fazer">Para fazer agora <span class="etiqueta">{{ a_fazer|length }}</span></h2>
+        <ul class="tarefas">
+            {% for t in a_fazer %}{% include "funcionarios/minha_tarefa.html" %}{% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    {% if sem_responsavel %}
+    <section class="minhas-tarefas" aria-labelledby="titulo-livres">
+        <h2 id="titulo-livres">Sem responsável <span class="etiqueta">{{ sem_responsavel|length }}</span></h2>
+        <p class="equipe__subtitulo">Qualquer pessoa da equipe pode fazer. Ao concluir, a tarefa fica no seu nome.</p>
+        <ul class="tarefas">
+            {% for t in sem_responsavel %}{% include "funcionarios/minha_tarefa.html" %}{% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    {% if feitas %}
+    <section class="minhas-tarefas" aria-labelledby="titulo-feitas">
+        <h2 id="titulo-feitas">Feitas <span class="etiqueta">{{ feitas|length }}</span></h2>
+        <ul class="tarefas">
+            {% for t in feitas %}{% include "funcionarios/minha_tarefa.html" %}{% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+</div>
+{% endblock %}

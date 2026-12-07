@@ -151,7 +151,7 @@ class CadastroFuncionarioForm(_CadastroBase):
 
     def clean_codigo_mercado(self):
         codigo = self.cleaned_data['codigo_mercado'].strip().upper()
-        mercado = Mercado.objects.filter(codigo_convite=codigo).first()
+        mercado = Mercado.objects.filter(codigo_convite=codigo, demo=False).first()
         if mercado is None:
             raise forms.ValidationError('Código de mercado inválido.')
         self.mercado = mercado

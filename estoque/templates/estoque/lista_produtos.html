@@ -7,6 +7,9 @@
 {% comment %} tokens.css e aviso.css já vêm do base.html {% endcomment %}
 <link rel="stylesheet" href="{% static 'css/componentes/etiqueta.css' %}">
 <link rel="stylesheet" href="{% static 'css/paginas/estoque.css' %}">
+{% if chegou %}
+<link rel="stylesheet" href="{% static 'css/componentes/chegada.css' %}">
+{% endif %}
 {% if mostrar_modal %}
 <link rel="stylesheet" href="{% static 'css/componentes/campo.css' %}">
 <link rel="stylesheet" href="{% static 'css/componentes/formulario.css' %}">
@@ -124,13 +127,13 @@
             <header class="coluna-estoque__cabecalho">
                 <h2 class="coluna-estoque__titulo">
                     {{ grupo.titulo }}
-                    <span class="etiqueta">{{ grupo.items|length }}</span>
+                    <span class="etiqueta" data-contagem>{{ grupo.items|length }}</span>
                 </h2>
                 <p class="coluna-estoque__descricao">{{ grupo.descricao }}</p>
             </header>
 
             {% for lote in grupo.items %}
-            <article class="cartao-lote">
+            <article class="cartao-lote{% if lote.id == chegou %} cartao-lote--chegou{% endif %}"{% if lote.id == chegou %} data-chegou{% endif %}>
                 {% if lote.produto.categoria %}<span class="etiqueta">{{ lote.produto.categoria }}</span>{% endif %}
                 <h3 class="cartao-lote__nome"><a href="{% url 'detalhe_produto' lote.produto.id %}">{{ lote.produto.nome }}</a></h3>
                 <span class="etiqueta etiqueta--{{ lote.situacao }}">{{ lote.situacao_label }} · {{ lote.prazo_texto }}</span>
@@ -142,6 +145,16 @@
                 </div>
                 <a href="{% url 'adicionar_lote' lote.produto.id %}" class="cartao-lote__mais">+ Registrar outro lote</a>
             </article>
+            {% if lote.id == chegou %}
+            <div class="chegada-resultado">
+                <p class="chegada-fala" role="status">
+                    <span class="pepe-circulo"><img src="{% static 'images/pepe/pepe-acenando.png' %}" alt="Pepe:"></span>
+                    <span>{{ chegada_explicacao }}</span>
+                </p>
+                <a href="{% url 'chegada_lote' %}" class="botao">Receber outro</a>
+                <a href="{% url 'visao_geral' %}" class="botao-texto">Ver a Visão geral</a>
+            </div>
+            {% endif %}
             {% empty %}
             <p class="coluna-estoque__vazio">Nenhum lote aqui.</p>
             {% endfor %}
@@ -172,4 +185,5 @@
 
 {% block scripts %}
 <script src="{% static 'js/estoque.js' %}"></script>
+{% if chegou %}<script src="{% static 'js/chegada.js' %}"></script>{% endif %}
 {% endblock %}

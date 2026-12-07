@@ -1,0 +1,305 @@
+/*
+ * Descubra: a chegada do lote de teste (chegada_lote.html e o quadro do estoque).
+ *   .chegada__cena              o Pepe de um lado, os lotes ou a ficha do outro
+ *   .chegada__pepe              cartão ciano: pergunta e, na ficha, comenta no balão
+ *   .chegada__cartao            um lote para escolher
+ *   .chegada__ficha             o cartão aberto, com os dados se escrevendo
+ *   .esta-registrando           estado: a ficha está aberta
+ *   .chegada-fala               fala do Pepe com ele do lado
+ *   .cartao-lote--chegou        o lote que desliza até a coluna
+ *   .chegada-resultado          a explicação, embaixo do lote
+ * O círculo do Pepe (.pepe-circulo) está em faixa-demo.css.
+ */
+
+.chegada {
+    display: grid;
+    gap: var(--espaco-4);
+    padding: var(--espaco-4);
+}
+
+.chegada__subtitulo {
+    color: var(--cor-texto-suave);
+}
+
+.chegada__cena {
+    display: grid;
+    gap: var(--espaco-4);
+}
+
+.chegada h2 {
+    outline: none;
+}
+
+.chegada [hidden] {
+    display: none;
+}
+
+/* ------------------------------------------------------------------
+ * O Pepe conduz (no celular, com a ficha aberta, ele fala dentro dela)
+ * ---------------------------------------------------------------- */
+
+.chegada__pepe {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-4);
+    padding: var(--espaco-5);
+    border-radius: var(--raio-l);
+    background: var(--cor-marca);
+}
+
+.chegada__pergunta {
+    font-size: var(--titulo-l);
+    color: var(--cor-texto-invertido);
+}
+
+.chegada__circulo {
+    width: var(--altura-texto-longo);
+    height: var(--altura-texto-longo);
+}
+
+/* no celular, a ficha sobe para o botão de registrar caber na tela */
+.chegada__balao,
+.esta-registrando .chegada__cabecalho,
+.esta-registrando .chegada__pepe {
+    display: none;
+}
+
+/* ------------------------------------------------------------------
+ * Escolher
+ * ---------------------------------------------------------------- */
+
+.chegada__escolha {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espaco-3);
+}
+
+.chegada__cartao {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--espaco-5);
+    padding: var(--espaco-4);
+    border: var(--borda-media) solid transparent;
+    border-radius: var(--raio-l);
+    font-size: var(--texto-s);
+    text-align: left;
+    transition: border-color var(--transicao);
+}
+
+.chegada__cartao strong {
+    display: block;
+    text-wrap: balance;
+    font-size: var(--texto-l);
+}
+
+.chegada__cartao--ok { background: var(--quadro-ok); }
+.chegada__cartao--vence-logo { background: var(--quadro-atencao); }
+.chegada__cartao--vencido,
+.chegada__cartao--avariado { background: var(--quadro-critico); }
+
+.chegada__cartao:hover {
+    border-color: var(--cor-selecionado);
+}
+
+.chegada__gota {
+    display: grid;
+    place-items: center;
+    width: var(--area-toque);
+    height: var(--area-toque);
+    border-radius: var(--raio-pilula) var(--raio-pilula) var(--raio-pilula) var(--espaco-1);
+    background: var(--cor-superficie);
+}
+
+/* o mesmo nome nos dois faz o cartão se transformar na ficha */
+.chegada__cartao.esta-escolhido,
+.chegada__ficha {
+    view-transition-name: lote-chegando;
+}
+
+/* ------------------------------------------------------------------
+ * Registrar
+ * ---------------------------------------------------------------- */
+
+.chegada__ficha {
+    display: grid;
+    align-content: space-between;
+    gap: var(--espaco-5);
+    padding: var(--espaco-5);
+    border-radius: var(--raio-l);
+}
+
+.chegada__dados {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espaco-3);
+}
+
+.chegada__dados > div {
+    padding: var(--espaco-4);
+    border-radius: var(--raio-m);
+    background: var(--cor-superficie);
+}
+
+.chegada__dados dt {
+    font-size: var(--texto-xs);
+    color: var(--cor-texto-suave);
+}
+
+.chegada__dados dd {
+    min-height: var(--espaco-5); /* a ficha não cresce enquanto escreve */
+    font-weight: var(--peso-forte);
+}
+
+.chegada-fala {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    font-size: var(--texto-s);
+}
+
+/* a ficha "Tudo certo" já é ciano claro */
+.chegada__ficha .pepe-circulo {
+    background: var(--cor-superficie);
+}
+
+.chegada__comentario {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 400ms ease;
+}
+
+.esta-pronta .chegada__comentario {
+    visibility: visible;
+    opacity: 1;
+}
+
+.chegada__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-3);
+}
+
+.esta-pronta .chegada__registrar {
+    animation: chegada-destaque 900ms ease 2;
+}
+
+@keyframes chegada-destaque {
+    50% { box-shadow: 0 0 0 var(--espaco-2) var(--cor-foco-anel); }
+}
+
+/* ------------------------------------------------------------------
+ * Computador: o Pepe fica ao lado do começo ao fim
+ * ---------------------------------------------------------------- */
+
+@media (min-width: 1024px) {
+    .chegada {
+        padding: 0 var(--espaco-6) var(--espaco-6);
+    }
+
+    .esta-registrando .chegada__cabecalho {
+        display: block;
+    }
+
+    .chegada__cena {
+        grid-template-columns: 2fr 3fr;
+        min-height: var(--altura-cena);
+    }
+
+    .chegada__pepe,
+    .esta-registrando .chegada__pepe {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: var(--espaco-6);
+    }
+
+    .chegada__pergunta {
+        font-size: var(--home-titulo-secao);
+    }
+
+    .chegada__circulo {
+        align-self: center;
+        width: var(--tamanho-pepe-cena);
+        height: var(--tamanho-pepe-cena);
+    }
+
+    .esta-registrando .chegada__pergunta,
+    .chegada__comentario {
+        display: none;
+    }
+
+    .esta-registrando .chegada__balao:not(:empty) {
+        display: block;
+        padding: var(--espaco-4) var(--espaco-5);
+        border-radius: var(--raio-l) var(--raio-l) var(--raio-l) var(--espaco-1);
+        background: var(--cor-superficie);
+        font-size: var(--texto-l);
+        font-weight: var(--peso-forte);
+    }
+
+    /* sem o balão, o Pepe continua embaixo */
+    .chegada__circulo {
+        margin-top: auto;
+    }
+
+    .chegada__cartao,
+    .chegada__ficha {
+        padding: var(--espaco-5);
+    }
+
+    /* as quatro caixas ocupam a altura que sobra */
+    .chegada__ficha {
+        grid-template-rows: auto 1fr auto;
+    }
+
+    .chegada__dados > div {
+        display: grid;
+        align-content: center;
+        padding: var(--espaco-5);
+    }
+
+    .chegada__dados dd {
+        font-size: var(--texto-l);
+    }
+}
+
+/* ------------------------------------------------------------------
+ * Chegar ao estoque
+ * ---------------------------------------------------------------- */
+
+.cartao-lote--chegou {
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0 var(--borda-media) var(--cor-primaria);
+    animation: chegada-desliza 900ms cubic-bezier(0.2, 0.8, 0.3, 1) 300ms backwards;
+}
+
+@keyframes chegada-desliza {
+    from {
+        opacity: 0;
+        transform: translateY(calc(var(--espaco-9) * -4)) rotate(-4deg);
+    }
+}
+
+.esta-subindo {
+    animation: chegada-sobe 500ms ease;
+}
+
+@keyframes chegada-sobe {
+    50% { transform: scale(1.6); }
+}
+
+.chegada-resultado {
+    display: grid;
+    justify-items: start;
+    gap: var(--espaco-2);
+    padding: var(--espaco-2);
+    animation: chegada-aparece 400ms ease 1200ms backwards;
+}
+
+@keyframes chegada-aparece {
+    from { opacity: 0; }
+}

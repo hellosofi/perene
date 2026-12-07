@@ -82,7 +82,10 @@
                     <p class="prioridade__titulo">{{ item.titulo }}</p>
                     {% if item.texto %}<p class="prioridade__texto">{{ item.texto }}</p>{% endif %}
                 </div>
+                {# a tela Equipe é só para gestores #}
+                {% if item.tom != 'equipe' or user.perfil.papel == 'gestor' %}
                 <a href="{{ item.url }}" class="prioridade__acao">{{ item.acao }} →</a>
+                {% endif %}
             </article>
             {% empty %}
             <p class="prioridades__vazio">Tudo em dia por aqui. 🌿</p>
@@ -111,6 +114,8 @@
 
             {% if user.perfil.papel == 'gestor' %}
             <a href="{% url 'funcionarios' %}" class="tarefas-equipe__link">Ver todas as tarefas →</a>
+            {% elif user.perfil %}
+            <a href="{% url 'minhas_tarefas' %}" class="tarefas-equipe__link">Ver minhas tarefas →</a>
             {% endif %}
         </section>
     </div>

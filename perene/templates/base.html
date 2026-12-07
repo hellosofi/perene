@@ -18,7 +18,9 @@
     <link rel="stylesheet" href="{% static 'css/componentes/aviso.css' %}">
     <link rel="stylesheet" href="{% static 'css/componentes/botao.css' %}">
     <link rel="stylesheet" href="{% static 'css/componentes/notificacoes.css' %}">
+    {% if user.perfil.mercado.demo %}<link rel="stylesheet" href="{% static 'css/componentes/faixa-demo.css' %}">{% endif %}
     <link rel="stylesheet" href="{% static 'css/layout/casca.css' %}">
+    <link rel="stylesheet" href="{% static 'css/componentes/pepe.css' %}">
     {% block estilos %}{% endblock %}
 </head>
 <body class="app">
@@ -54,6 +56,13 @@
                 <svg width="19" height="19" aria-hidden="true"><use href="#icon-users"/></svg>
                 Equipe
             </a>
+            {% elif user.perfil %}
+            <a href="{% url 'minhas_tarefas' %}"
+               class="menu-lateral__item{% if pagina_atual == 'minhas_tarefas' %} menu-lateral__item--ativo{% endif %}"
+               {% if pagina_atual == 'minhas_tarefas' %}aria-current="page"{% endif %}>
+                <svg width="19" height="19" aria-hidden="true"><use href="#icon-list-check"/></svg>
+                Minhas tarefas
+            </a>
             {% endif %}
 
             <span class="menu-lateral__item menu-lateral__item--inativo" aria-disabled="true">
@@ -71,7 +80,7 @@
         </nav>
 
         <div class="casca__rodape">
-            {% if user.perfil.papel == 'gestor' %}
+            {% if user.perfil.papel == 'gestor' and not user.perfil.mercado.demo %}
             <a href="{% url 'admin:index' %}" class="menu-lateral__item">
                 <svg width="19" height="19" aria-hidden="true"><use href="#icon-settings"/></svg>
                 Configurações
@@ -108,6 +117,8 @@
             </div>
         </header>
 
+        {% if user.perfil.mercado.demo %}{% include "faixa_demo.html" %}{% endif %}
+
         {% if messages %}
         <div class="casca__mensagens">
             {% for mensagem in messages %}
@@ -140,6 +151,12 @@
             <svg width="20" height="20" aria-hidden="true"><use href="#icon-users"/></svg>
             Equipe
         </a>
+        {% elif user.perfil %}
+        <a href="{% url 'minhas_tarefas' %}"
+           class="menu-inferior__item{% if pagina_atual == 'minhas_tarefas' %} menu-inferior__item--ativo{% endif %}">
+            <svg width="20" height="20" aria-hidden="true"><use href="#icon-list-check"/></svg>
+            Tarefas
+        </a>
         {% endif %}
 
         <a href="{% url 'notificacoes' %}"
@@ -159,7 +176,10 @@
 
 </div>
 
+{% block pepe %}{% include "pepe.html" with flutuante=True %}{% endblock %}
+
 <script src="{% static 'js/notificacoes.js' %}"></script>
+<script src="{% static 'js/pepe.js' %}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>
