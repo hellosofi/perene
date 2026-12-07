@@ -1,95 +1,165 @@
 /*
- * Faixa do modo teste (Descubra), no topo das telas internas.
- *   .faixa-demo__texto             o aviso
- *   .faixa-demo__acao              link ou botão
- *   .faixa-demo__acao--destaque    a ação principal
- *   .faixa-demo__acao--sair        só a partir do tablet
+ * Topo do modo teste (Descubra), nas telas internas (pen.dev: telas 13 a 13i).
+ *   .topo-demo                     a faixa e, na visão da equipe, o quadro
+ *   .faixa-demo                    o aviso e as ações
  *   .faixa-demo--equipe            quando o gestor está vendo a conta da funcionária
- *   .faixa-demo__contexto          o que muda para a equipe dele
+ *   .faixa-demo__botao             ações em pílula, mais baixas que o .botao
+ *   .faixa-demo__link              ações só com texto
+ *   .faixa-demo__contexto          quadro marinho: o que muda para a equipe dele
+ *   .pepe-circulo                  o Pepe num círculo claro (no amarelo, partes dele somem)
  */
 
+.topo-demo {
+    display: grid;
+    gap: var(--espaco-3);
+    padding: var(--espaco-4) var(--espaco-4) 0;
+}
+
+/* celular: aviso e "Criar conta" em cima, os dois botões embaixo */
 .faixa-demo {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
     align-items: center;
-    gap: var(--espaco-1) var(--espaco-3);
-    margin: var(--espaco-3) var(--espaco-4) 0;
-    padding: var(--espaco-2) var(--espaco-4);
+    gap: var(--espaco-3) var(--espaco-2);
+    padding: var(--espaco-3);
     border-radius: var(--raio-l);
     background: var(--cor-aviso-fundo);
-    color: var(--cor-texto);
     font-size: var(--texto-s);
-}
-
-.faixa-demo__texto {
-    flex: 1 1 100%;
-    margin: 0;
-}
-
-.faixa-demo__acao {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--area-toque);
-    padding: 0;
-    border: none;
-    border-radius: var(--raio-pilula);
-    background: none;
-    color: var(--cor-texto);
-    font-family: var(--fonte-texto);
-    font-size: var(--texto-s);
-    font-weight: var(--peso-forte);
-    cursor: pointer;
-}
-
-.faixa-demo__acao--destaque {
-    padding: 0 var(--espaco-4);
-    background: var(--cor-primaria);
-    color: var(--cor-texto-invertido);
-}
-
-.faixa-demo__acao--destaque:hover {
-    background: var(--cor-primaria-hover);
-    text-decoration: none;
 }
 
 .faixa-demo--equipe {
     background: var(--cor-marca-suave);
 }
 
+.faixa-demo__aviso {
+    display: flex;
+    grid-column: span 4;
+    align-items: center;
+    gap: var(--espaco-3);
+}
+
+.pepe-circulo {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--area-toque);
+    height: var(--area-toque);
+    border-radius: var(--raio-pilula);
+    background: var(--cor-marca-suave);
+}
+
+.pepe-circulo img {
+    width: 78%;
+}
+
+.faixa-demo--equipe .pepe-circulo {
+    background: var(--cor-superficie);
+}
+
+/* no celular, as ações entram direto na grade da faixa */
+.faixa-demo__acoes {
+    display: contents;
+}
+
+.botao.faixa-demo__botao {
+    grid-column: span 3;
+    order: 1;
+    min-height: var(--area-toque);
+    padding: 0 var(--espaco-1);
+    font-size: var(--texto-s);
+    text-align: center;
+}
+
+.botao.faixa-demo__botao--contorno {
+    background: var(--cor-superficie);
+}
+
+.faixa-demo__link {
+    min-height: var(--area-toque);
+    padding: 0 var(--espaco-1);
+    border: none;
+    background: none;
+    font-weight: var(--peso-forte);
+}
+
+.faixa-demo__link:hover {
+    text-decoration: underline;
+}
+
+.faixa-demo__link--conta {
+    grid-column: span 2;
+    justify-self: end;
+}
+
+/* no celular, o Sair do menu de baixo já encerra o teste */
+.faixa-demo__link--sair {
+    display: none;
+}
+
 .faixa-demo__contexto {
-    flex: 1 1 100%;
+    padding: 0 var(--espaco-5);
+    border-radius: var(--raio-l);
+    background: var(--cor-cartao-escuro);
+    color: var(--cor-texto-invertido);
+    font-size: var(--texto-s);
 }
 
 .faixa-demo__contexto summary {
-    padding: var(--espaco-3) 0;
+    padding: var(--espaco-4) 0;
+    font-size: var(--texto-l);
     font-weight: var(--peso-forte);
     cursor: pointer;
 }
 
 .faixa-demo__contexto ul {
     display: grid;
-    gap: var(--espaco-2);
-    margin: 0 0 var(--espaco-2);
-    padding-left: var(--espaco-4);
+    gap: var(--espaco-3) var(--espaco-6);
+    padding-bottom: var(--espaco-5);
 }
 
-/* no celular, o Sair do menu de baixo já encerra o teste */
-.faixa-demo__acao--sair {
-    display: none;
+.faixa-demo__contexto li strong {
+    display: block;
+    color: var(--cor-realce-escuro);
 }
 
 @media (min-width: 768px) {
-    .faixa-demo__acao--sair {
-        display: inline-flex;
+    .faixa-demo {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--espaco-2) var(--espaco-3);
+        padding: var(--espaco-2) var(--espaco-5) var(--espaco-2) var(--espaco-3);
     }
 
-    .faixa-demo__texto {
-        flex: 1;
+    .faixa-demo__aviso {
+        flex: 1 0 auto;
+    }
+
+    /* sem espaço, descem todas juntas */
+    .faixa-demo__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--espaco-2) var(--espaco-3);
+    }
+
+    .botao.faixa-demo__botao {
+        order: 0;
+        padding: 0 var(--espaco-5);
+    }
+
+    .faixa-demo__link--sair {
+        display: block;
+    }
+
+    .faixa-demo__contexto ul {
+        grid-template-columns: repeat(3, 1fr);
     }
 }
 
+/* a faixa fica acima do sino e do avatar */
 @media (min-width: 1024px) {
-    .faixa-demo {
-        margin: var(--espaco-3) var(--espaco-6) var(--espaco-4);
+    .topo-demo {
+        order: -1;
+        padding: var(--espaco-5) var(--espaco-6) 0;
     }
 }

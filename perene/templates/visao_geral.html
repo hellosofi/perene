@@ -114,6 +114,8 @@
 
             {% if user.perfil.papel == 'gestor' %}
             <a href="{% url 'funcionarios' %}" class="tarefas-equipe__link">Ver todas as tarefas →</a>
+            {% elif user.perfil %}
+            <a href="{% url 'minhas_tarefas' %}" class="tarefas-equipe__link">Ver minhas tarefas →</a>
             {% endif %}
         </section>
     </div>

@@ -21,3 +21,16 @@ def gestor_required(view):
             return redirect('lista_produtos')
         return view(request, *args, **kwargs)
     return protegida
+
+
+def funcionario_required(view):
+    """Deixa passar só funcionários. O gestor vai para a tela Equipe."""
+    @wraps(view)
+    @login_required
+    def protegida(request, *args, **kwargs):
+        if eh_gestor(request.user):
+            return redirect('funcionarios')
+        if getattr(request.user, 'perfil', None) is None:
+            return redirect('lista_produtos')
+        return view(request, *args, **kwargs)
+    return protegida

@@ -32,13 +32,13 @@ PRODUTOS = {
 
 # O que pode chegar no teste. A chave é a mesma das falas em pepe.CHEGADA.
 MODELOS = {
-    'ok': {'rotulo': 'Tudo certo', 'produto': 'Leite integral 1 L',
+    'ok': {'rotulo': 'Tudo certo', 'icone': 'icon-check', 'produto': 'Leite integral 1 L',
            'quantidade': 24, 'dias': 60, 'local': 'Corredor 2', 'avariado': False},
-    'vence-logo': {'rotulo': 'Vence logo', 'produto': 'Iogurte natural 170 g',
+    'vence-logo': {'rotulo': 'Vence logo', 'icone': 'icon-clock', 'produto': 'Iogurte natural 170 g',
                    'quantidade': 30, 'dias': 3, 'local': 'Geladeira 1', 'avariado': False},
-    'vencido': {'rotulo': 'Vencido', 'produto': 'Pão de forma',
+    'vencido': {'rotulo': 'Vencido', 'icone': 'icon-calendar', 'produto': 'Pão de forma',
                 'quantidade': 8, 'dias': -1, 'local': 'Padaria', 'avariado': False},
-    'avariado': {'rotulo': 'Avariado', 'produto': 'Molho de tomate',
+    'avariado': {'rotulo': 'Avariado', 'icone': 'icon-box', 'produto': 'Molho de tomate',
                  'quantidade': 12, 'dias': 60, 'local': 'Corredor 3', 'avariado': True},
 }
 

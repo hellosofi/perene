@@ -83,6 +83,8 @@
                 <a href="{% url 'detalhe_produto' n.produto_id %}" class="aviso-item__link">→ Ver produto</a>
                 {% elif n.tarefa_id and user.perfil.papel == 'gestor' %}
                 <a href="{% url 'funcionarios' %}" class="aviso-item__link">→ Ver tarefas</a>
+                {% elif n.tarefa_id and user.perfil %}
+                <a href="{% url 'minhas_tarefas' %}" class="aviso-item__link">→ Ver minhas tarefas</a>
                 {% endif %}
             </div>
 

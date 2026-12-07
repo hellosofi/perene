@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'whitenoise.runserver_nostatic',  # no runserver, o navegador sempre confere se o CSS mudou
     'django.contrib.staticfiles',
 ]
 

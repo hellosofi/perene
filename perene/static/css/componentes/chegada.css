@@ -1,79 +1,116 @@
 /*
  * Descubra: a chegada do lote de teste (chegada_lote.html e o quadro do estoque).
+ *   .chegada__cena              o Pepe de um lado, os lotes ou a ficha do outro
+ *   .chegada__pepe              cartão ciano: pergunta e, na ficha, comenta no balão
  *   .chegada__cartao            um lote para escolher
  *   .chegada__ficha             o cartão aberto, com os dados se escrevendo
- *   .chegada-fala               fala do Pepe com o rosto dele
+ *   .esta-registrando           estado: a ficha está aberta
+ *   .chegada-fala               fala do Pepe com ele do lado
  *   .cartao-lote--chegou        o lote que desliza até a coluna
  *   .chegada-resultado          a explicação, embaixo do lote
+ * O círculo do Pepe (.pepe-circulo) está em faixa-demo.css.
  */
 
 .chegada {
     display: grid;
-    justify-items: center;
-    padding: var(--espaco-5) var(--espaco-4);
+    gap: var(--espaco-4);
+    padding: var(--espaco-4);
 }
 
-.chegada__escolha,
-.chegada__ficha {
+.chegada__subtitulo {
+    color: var(--cor-texto-suave);
+}
+
+.chegada__cena {
     display: grid;
-    gap: var(--espaco-5);
-    width: 100%;
-    max-width: var(--largura-cartao-formulario);
+    gap: var(--espaco-4);
 }
 
-.chegada__escolha[hidden],
-.chegada__ficha[hidden] {
+.chegada h2 {
+    outline: none;
+}
+
+.chegada [hidden] {
     display: none;
 }
 
-.chegada h1 {
-    margin: 0;
-    outline: none;
+/* ------------------------------------------------------------------
+ * O Pepe conduz (no celular, com a ficha aberta, ele fala dentro dela)
+ * ---------------------------------------------------------------- */
+
+.chegada__pepe {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-4);
+    padding: var(--espaco-5);
+    border-radius: var(--raio-l);
+    background: var(--cor-marca);
+}
+
+.chegada__pergunta {
+    font-size: var(--titulo-l);
+    color: var(--cor-texto-invertido);
+}
+
+.chegada__circulo {
+    width: var(--altura-texto-longo);
+    height: var(--altura-texto-longo);
+}
+
+/* no celular, a ficha sobe para o botão de registrar caber na tela */
+.chegada__balao,
+.esta-registrando .chegada__cabecalho,
+.esta-registrando .chegada__pepe {
+    display: none;
 }
 
 /* ------------------------------------------------------------------
  * Escolher
  * ---------------------------------------------------------------- */
 
-.chegada__pergunta {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--espaco-4);
-}
-
-.chegada__pergunta img {
-    width: var(--altura-texto-longo);
-}
-
-.chegada__cartoes {
+.chegada__escolha {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--espaco-3);
 }
 
 .chegada__cartao {
-    display: grid;
-    align-content: space-between;
-    gap: var(--espaco-3);
-    min-height: var(--altura-texto-longo);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--espaco-5);
     padding: var(--espaco-4);
     border: var(--borda-media) solid transparent;
     border-radius: var(--raio-l);
-    background: var(--quadro-critico);
-    color: var(--cor-texto);
-    font-family: var(--fonte-texto);
-    font-size: var(--texto-m);
+    font-size: var(--texto-s);
     text-align: left;
-    cursor: pointer;
     transition: border-color var(--transicao);
+}
+
+.chegada__cartao strong {
+    display: block;
+    text-wrap: balance;
+    font-size: var(--texto-l);
 }
 
 .chegada__cartao--ok { background: var(--quadro-ok); }
 .chegada__cartao--vence-logo { background: var(--quadro-atencao); }
+.chegada__cartao--vencido,
+.chegada__cartao--avariado { background: var(--quadro-critico); }
 
 .chegada__cartao:hover {
     border-color: var(--cor-selecionado);
+}
+
+.chegada__gota {
+    display: grid;
+    place-items: center;
+    width: var(--area-toque);
+    height: var(--area-toque);
+    border-radius: var(--raio-pilula) var(--raio-pilula) var(--raio-pilula) var(--espaco-1);
+    background: var(--cor-superficie);
 }
 
 /* o mesmo nome nos dois faz o cartão se transformar na ficha */
@@ -87,20 +124,21 @@
  * ---------------------------------------------------------------- */
 
 .chegada__ficha {
+    display: grid;
+    align-content: space-between;
+    gap: var(--espaco-5);
     padding: var(--espaco-5);
     border-radius: var(--raio-l);
-    background: var(--cor-superficie-suave);
 }
 
 .chegada__dados {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--espaco-3);
-    margin: 0;
 }
 
 .chegada__dados > div {
-    padding: var(--espaco-3) var(--espaco-4);
+    padding: var(--espaco-4);
     border-radius: var(--raio-m);
     background: var(--cor-superficie);
 }
@@ -112,7 +150,6 @@
 
 .chegada__dados dd {
     min-height: var(--espaco-5); /* a ficha não cresce enquanto escreve */
-    margin: 0;
     font-weight: var(--peso-forte);
 }
 
@@ -120,14 +157,12 @@
     display: flex;
     align-items: center;
     gap: var(--espaco-3);
-    margin: 0;
     font-size: var(--texto-s);
 }
 
-.chegada-fala img {
-    flex-shrink: 0;
-    width: var(--area-toque);
-    border-radius: var(--raio-pilula);
+/* a ficha "Tudo certo" já é ciano claro */
+.chegada__ficha .pepe-circulo {
+    background: var(--cor-superficie);
 }
 
 .chegada__comentario {
@@ -153,6 +188,82 @@
 
 @keyframes chegada-destaque {
     50% { box-shadow: 0 0 0 var(--espaco-2) var(--cor-foco-anel); }
+}
+
+/* ------------------------------------------------------------------
+ * Computador: o Pepe fica ao lado do começo ao fim
+ * ---------------------------------------------------------------- */
+
+@media (min-width: 1024px) {
+    .chegada {
+        padding: 0 var(--espaco-6) var(--espaco-6);
+    }
+
+    .esta-registrando .chegada__cabecalho {
+        display: block;
+    }
+
+    .chegada__cena {
+        grid-template-columns: 2fr 3fr;
+        min-height: var(--altura-cena);
+    }
+
+    .chegada__pepe,
+    .esta-registrando .chegada__pepe {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: var(--espaco-6);
+    }
+
+    .chegada__pergunta {
+        font-size: var(--home-titulo-secao);
+    }
+
+    .chegada__circulo {
+        align-self: center;
+        width: var(--tamanho-pepe-cena);
+        height: var(--tamanho-pepe-cena);
+    }
+
+    .esta-registrando .chegada__pergunta,
+    .chegada__comentario {
+        display: none;
+    }
+
+    .esta-registrando .chegada__balao:not(:empty) {
+        display: block;
+        padding: var(--espaco-4) var(--espaco-5);
+        border-radius: var(--raio-l) var(--raio-l) var(--raio-l) var(--espaco-1);
+        background: var(--cor-superficie);
+        font-size: var(--texto-l);
+        font-weight: var(--peso-forte);
+    }
+
+    /* sem o balão, o Pepe continua embaixo */
+    .chegada__circulo {
+        margin-top: auto;
+    }
+
+    .chegada__cartao,
+    .chegada__ficha {
+        padding: var(--espaco-5);
+    }
+
+    /* as quatro caixas ocupam a altura que sobra */
+    .chegada__ficha {
+        grid-template-rows: auto 1fr auto;
+    }
+
+    .chegada__dados > div {
+        display: grid;
+        align-content: center;
+        padding: var(--espaco-5);
+    }
+
+    .chegada__dados dd {
+        font-size: var(--texto-l);
+    }
 }
 
 /* ------------------------------------------------------------------

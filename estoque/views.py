@@ -10,7 +10,7 @@ from django.db.models.functions import Coalesce
 from django.utils import timezone
 from .models import Produto, Lote
 from perene.pepe import CHEGADA
-from perene.utils import mercado_do_usuario
+from perene.utils import em_demo, mercado_do_usuario
 
 def contexto_lista(request):
     query = request.GET.get('q', '')
@@ -136,6 +136,9 @@ from .forms import LoteForm, ProdutoForm
 
 @login_required
 def adicionar_lote(request, produto_id):
+    if em_demo(request.user):  # no modo teste, só entram os lotes prontos
+        return redirect('chegada_lote')
+
     produto = get_object_or_404(                                 # 9.6
         Produto, pk=produto_id, mercado=mercado_do_usuario(request.user)
     )

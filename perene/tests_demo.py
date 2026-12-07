@@ -21,7 +21,7 @@ class EntrarNoDescubraTest(BaseTeste):
         resposta = self.client.post(reverse('descubra'), follow=True)
         self.assertRedirects(resposta, reverse('visao_geral'))
         self.assertContains(resposta, 'Mercadinho do Pepe')
-        self.assertContains(resposta, 'Modo teste.')
+        self.assertContains(resposta, 'Modo teste')
         self.assertEqual(resposta.context['user'].perfil.papel, 'gestor')
 
     def test_abrir_o_endereco_direto_nao_cria_nada(self):
@@ -136,6 +136,13 @@ class ChegadaDoLoteTest(BaseTeste):
         self.assertEqual(self.client.get(reverse('chegada_lote')).status_code, 404)
         self.assertEqual(self.client.post(reverse('chegada_lote'), {'modelo': 'ok'}).status_code, 404)
 
+    def test_registrar_lote_comum_leva_aos_lotes_prontos(self):
+        url = reverse('adicionar_lote', args=[Produto.objects.first().pk])
+        antes = Lote.objects.count()
+        self.assertRedirects(self.client.get(url), reverse('chegada_lote'))
+        self.assertRedirects(self.client.post(url, {'quantidade': 999}), reverse('chegada_lote'))
+        self.assertEqual(Lote.objects.count(), antes)
+
     def test_falas_e_dados_combinam(self):
         self.assertEqual(set(CHEGADA['modelos']), set(demo.MODELOS))
         for telas in FALAS_DEMO.values():
@@ -157,7 +164,7 @@ class VerComoFuncionarioTest(BaseTeste):
         perfil = resposta.context['user'].perfil
         self.assertEqual((perfil.papel, perfil.mercado), ('funcionario', self.mercado))
         self.assertEqual(resposta.request['PATH_INFO'], reverse('lista_produtos'))
-        self.assertContains(resposta, 'É isto que a sua equipe vê.')
+        self.assertContains(resposta, 'É isto que a sua equipe vê')
         self.assertContains(resposta, 'O que muda para a sua equipe?')
         self.assertNotContains(resposta, 'Oi, Ana')
         self.assertContains(resposta, FALAS_DEMO['funcionario']['lista_produtos'])

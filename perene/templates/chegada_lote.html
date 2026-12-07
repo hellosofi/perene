@@ -2,57 +2,65 @@
 {% load static %}
 
 {% comment %}
-Descubra: a chegada do lote de teste. Dados em demo.py, falas em pepe.py, animação em js/chegada.js.
+Descubra: a chegada do lote de teste (pen.dev: telas 13b, 13c, 13f e 13g).
+Dados em demo.py, falas em pepe.py, animação em js/chegada.js.
 Sem JavaScript, tocar num cartão registra o lote direto.
 {% endcomment %}
 
 {% block titulo %}Receber um lote — Perene{% endblock %}
 
 {% block estilos %}
-<link rel="stylesheet" href="{% static 'css/componentes/etiqueta.css' %}">
 <link rel="stylesheet" href="{% static 'css/componentes/chegada.css' %}">
 {% endblock %}
 
 {% block conteudo %}
 <div class="chegada" data-chegada>
 
-    <form method="post" class="chegada__escolha" data-escolha>
-        {% csrf_token %}
-        <div class="chegada__pergunta">
-            <img src="{% static 'images/pepe/pepe-acenando.png' %}" alt="">
-            <h1 tabindex="-1">{{ pergunta }}</h1>
+    <header class="chegada__cabecalho">
+        <h1>Receber um lote</h1>
+        <p class="chegada__subtitulo">Escolha um lote de teste e veja o caminho dele até o estoque.</p>
+    </header>
+
+    <div class="chegada__cena">
+        <div class="chegada__pepe">
+            <h2 class="chegada__pergunta" tabindex="-1" data-pergunta>{{ pergunta }}</h2>
+            <p class="chegada__balao" role="status" data-balao></p>
+            <span class="pepe-circulo chegada__circulo"><img src="{% static 'images/pepe/pepe-acenando.png' %}" alt=""></span>
         </div>
-        <div class="chegada__cartoes">
+
+        <form method="post" class="chegada__escolha" data-escolha>
+            {% csrf_token %}
             {% for m in modelos %}
             <button type="submit" name="modelo" value="{{ m.chave }}" class="chegada__cartao chegada__cartao--{{ m.chave }}">
-                <strong>{{ m.produto }}</strong>
-                <span>{{ m.rotulo }}</span>
+                <span class="chegada__gota"><svg width="22" height="22" aria-hidden="true"><use href="#{{ m.icone }}"/></svg></span>
+                <span><strong>{{ m.produto }}</strong>{{ m.rotulo }}</span>
             </button>
             {% endfor %}
-        </div>
-    </form>
+        </form>
 
-    {% for m in modelos %}
-    <form method="post" class="chegada__ficha" data-ficha="{{ m.chave }}" aria-labelledby="ficha-{{ m.chave }}" hidden>
-        {% csrf_token %}
-        <input type="hidden" name="modelo" value="{{ m.chave }}">
-        <h1 id="ficha-{{ m.chave }}" class="chegada__produto" tabindex="-1">{{ m.produto }}</h1>
-        <dl class="chegada__dados">
-            <div><dt>Quantidade</dt><dd data-escrever>{{ m.quantidade }} un.</dd></div>
-            <div><dt>Validade</dt><dd data-escrever>{{ m.validade|date:"d/m/Y" }}</dd></div>
-            <div><dt>Local no mercado</dt><dd data-escrever>{{ m.local }}</dd></div>
-            <div><dt>Embalagem</dt><dd data-escrever>{% if m.avariado %}Avariada{% else %}Sem danos{% endif %}</dd></div>
-        </dl>
-        <p class="chegada-fala chegada__comentario" data-comentario>
-            <img src="{% static 'images/pepe/pepe-rosto.png' %}" alt="Pepe:">
-            <span>{{ m.comentario }}</span>
-        </p>
-        <div class="chegada__acoes">
-            <button type="submit" class="botao chegada__registrar">Registrar lote</button>
-            <button type="button" class="botao-texto" data-voltar>Escolher outro</button>
-        </div>
-    </form>
-    {% endfor %}
+        {% for m in modelos %}
+        <form method="post" class="chegada__ficha chegada__cartao--{{ m.chave }}" data-ficha="{{ m.chave }}" aria-labelledby="ficha-{{ m.chave }}" hidden>
+            {% csrf_token %}
+            <input type="hidden" name="modelo" value="{{ m.chave }}">
+            <h2 id="ficha-{{ m.chave }}" tabindex="-1">{{ m.produto }}</h2>
+            <dl class="chegada__dados">
+                <div><dt>Quantidade</dt><dd data-escrever>{{ m.quantidade }} un.</dd></div>
+                <div><dt>Validade</dt><dd data-escrever>{{ m.validade|date:"d/m/Y" }}</dd></div>
+                <div><dt>Local no mercado</dt><dd data-escrever>{{ m.local }}</dd></div>
+                <div><dt>Embalagem</dt><dd data-escrever>{% if m.avariado %}Avariada{% else %}Sem danos{% endif %}</dd></div>
+            </dl>
+            {# no computador, quem fala é o Pepe do cartão ao lado #}
+            <p class="chegada-fala chegada__comentario">
+                <span class="pepe-circulo"><img src="{% static 'images/pepe/pepe-acenando.png' %}" alt="Pepe:"></span>
+                <span data-comentario>{{ m.comentario }}</span>
+            </p>
+            <div class="chegada__acoes">
+                <button type="submit" class="botao chegada__registrar">Registrar lote</button>
+                <button type="button" class="botao-texto" data-voltar>Escolher outro</button>
+            </div>
+        </form>
+        {% endfor %}
+    </div>
 
 </div>
 {% endblock %}

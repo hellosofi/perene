@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 # Create your models here.
 
@@ -16,6 +17,11 @@ class Tarefa(models.Model):
         'perene.Mercado', on_delete=models.CASCADE,
         null=True, blank=True, related_name='tarefas',
     )
+
+    @property
+    def atrasada(self):
+        """Sem campo de data: o horário de hoje já passou e a tarefa não foi feita."""
+        return bool(not self.concluida and self.horario and self.horario < timezone.localtime().time())
 
     def __str__(self):
         return self.titulo

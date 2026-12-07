@@ -11,6 +11,8 @@ if (chegada) {
     const PAUSA_CAMPO = 250;
 
     const escolha = chegada.querySelector('[data-escolha]');
+    const pergunta = chegada.querySelector('[data-pergunta]');
+    const balao = chegada.querySelector('[data-balao]'); // a fala do Pepe ao lado da ficha
     let completar = null; // existe só enquanto a ficha está sendo escrita
 
     // o navegador transforma um elemento no outro; sem suporte, a troca é direta
@@ -32,6 +34,7 @@ if (chegada) {
             completar = null;
             campos.forEach((campo, i) => { campo.textContent = textos[i]; });
             ficha.classList.add('esta-pronta');
+            balao.textContent = ficha.querySelector('[data-comentario]').textContent;
         };
 
         campos.forEach((campo) => { campo.textContent = ''; });
@@ -62,9 +65,11 @@ if (chegada) {
         cartao.classList.add('esta-escolhido');
         ficha.classList.remove('esta-pronta');
         const aberta = trocar(() => {
+            balao.textContent = '';
+            chegada.classList.add('esta-registrando');
             escolha.hidden = true;
             ficha.hidden = false;
-            ficha.querySelector('h1').focus();
+            ficha.querySelector('h2').focus();
         });
         escrever(ficha, aberta);
     });
@@ -75,7 +80,8 @@ if (chegada) {
             trocar(() => {
                 botao.closest('[data-ficha]').hidden = true;
                 escolha.hidden = false;
-                escolha.querySelector('h1').focus();
+                chegada.classList.remove('esta-registrando');
+                pergunta.focus();
             }).finally(() => {
                 // se a pessoa já escolheu outro cartão, ele continua marcado
                 if (!escolha.hidden) {

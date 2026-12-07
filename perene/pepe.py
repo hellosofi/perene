@@ -97,16 +97,15 @@ def minhas_tarefas(user):
     if not tarefas:
         return {'resposta': 'Você não tem nenhuma tarefa pendente. Bom trabalho!', 'itens': []}
 
-    agora = timezone.localtime().time()
     itens = []
     for t in tarefas:
-        atrasada = t.horario is not None and t.horario < agora
         prazo = f'até {t.horario:%H:%M}' if t.horario else 'sem horário'
-        detalhes = [t.area, prazo, 'atrasada' if atrasada else '']
+        detalhes = [t.area, prazo, 'atrasada' if t.atrasada else '']
         itens.append(item(
             t.titulo, ' · '.join(d for d in detalhes if d),
-            icone='icon-clock' if atrasada else 'icon-list-check',
-            tom='critico' if atrasada else '',
+            icone='icon-clock' if t.atrasada else 'icon-list-check',
+            tom='critico' if t.atrasada else '',
+            url=reverse('minhas_tarefas'),
         ))
 
     quantas = 'Falta 1 tarefa' if len(tarefas) == 1 else f'Faltam {len(tarefas)} tarefas'
@@ -329,6 +328,10 @@ DICAS = {
         'fala': 'Aqui você organiza a equipe e as tarefas. Como posso ajudar?',
         'perguntas': ['equipe', 'nova-tarefa'],
     },
+    'minhas_tarefas': {
+        'fala': 'Terminou uma tarefa? Toque nela para marcar como feita.',
+        'perguntas': ['tarefas', 'vence', 'lote'],
+    },
     'notificacoes': {
         'fala': 'Aqui ficam os avisos do mercado. Como posso ajudar?',
         'perguntas': ['comunicado', 'hoje', 'tarefas', 'vence'],
@@ -355,7 +358,8 @@ FALAS_DEMO = {
     },
     'funcionario': {
         'visao_geral': 'A sua equipe vê o mesmo resumo que você. Assim, todo mundo sabe o que é urgente.',
-        'lista_produtos': 'É por aqui que a sua equipe começa. Toque em mim e pergunte as tarefas da Ana!',
+        'lista_produtos': 'É por aqui que a sua equipe começa. Veja também as tarefas da Ana, no menu!',
+        'minhas_tarefas': 'Aqui a sua equipe marca o que já fez, e você acompanha na tela Equipe. Toque numa tarefa!',
         'notificacoes': 'Os comunicados que você envia chegam aqui. A equipe lê, mas não envia.',
     },
 }

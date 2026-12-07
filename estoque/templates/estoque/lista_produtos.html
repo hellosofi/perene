@@ -148,7 +148,7 @@
             {% if lote.id == chegou %}
             <div class="chegada-resultado">
                 <p class="chegada-fala" role="status">
-                    <img src="{% static 'images/pepe/pepe-rosto.png' %}" alt="Pepe:">
+                    <span class="pepe-circulo"><img src="{% static 'images/pepe/pepe-acenando.png' %}" alt="Pepe:"></span>
                     <span>{{ chegada_explicacao }}</span>
                 </p>
                 <a href="{% url 'chegada_lote' %}" class="botao">Receber outro</a>

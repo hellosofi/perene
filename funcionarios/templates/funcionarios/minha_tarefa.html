@@ -1,0 +1,18 @@
+{% comment %} Uma tarefa da tela Minhas tarefas: o cartão inteiro é o botão. Recebe a variável "t" (Tarefa). {% endcomment %}
+<li>
+    <form method="post" action="{% url 'concluir_tarefa' t.id %}">
+        {% csrf_token %}
+        <button type="submit" name="concluida" value="{% if t.concluida %}0{% else %}1{% endif %}" aria-pressed="{{ t.concluida|yesno:'true,false' }}"
+                class="tarefa tarefa--botao{% if t.concluida %} tarefa--feita{% elif t.atrasada %} tarefa--atrasada{% endif %}">
+            <span class="tarefa__marcador" aria-hidden="true">
+                {% if t.concluida %}<svg width="14" height="14"><use href="#icon-check"/></svg>{% endif %}
+            </span>
+            <span>
+                <span class="tarefa__titulo">{{ t.titulo }}</span>
+                <span class="tarefa__detalhe">
+                    {% if t.concluida %}Feita · toque para desfazer{% else %}{% if t.horario %}Até {{ t.horario|time:"H:i" }}{% else %}Sem horário{% endif %}{% if t.area %} · {{ t.area }}{% endif %}{% if t.atrasada %} · atrasada{% endif %}{% endif %}
+                </span>
+            </span>
+        </button>
+    </form>
+</li>

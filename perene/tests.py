@@ -843,7 +843,8 @@ class DicaEmCadaTelaTests(BaseTeste):
         for rota, dica in DICAS.items():
             with self.subTest(rota):
                 self.assertLessEqual(set(dica['perguntas']), existentes)
-                resposta = self.abrir(self.gestor, rota)
+                pessoa = self.funcionario if rota == 'minhas_tarefas' else self.gestor
+                resposta = self.abrir(pessoa, rota)
                 self.assertEqual(resposta.context['pepe_convite'], dica['fala'])  # balão
                 self.assertIn(dica['fala'], resposta.context['pepe_abertura'])    # chat
 

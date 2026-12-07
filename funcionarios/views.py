@@ -1,8 +1,9 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
-from django.db.models import Q, Count
+from django.db.models import F, Q, Count
+from django.views.decorators.http import require_POST
 
-from perene.decorators import gestor_required
+from perene.decorators import funcionario_required, gestor_required
 from perene.utils import mercado_do_usuario
 from .forms import TarefaForm
 from perene.models import Perfil
@@ -57,3 +58,38 @@ def nova_tarefa(request):
     contexto = contexto_equipe(mercado)
     contexto['form_tarefa'] = form
     return render(request, 'funcionarios/equipe.html', contexto)
+
+
+@funcionario_required
+def minhas_tarefas(request):
+    perfil = request.user.perfil
+    por_horario = F('horario').asc(nulls_last=True)
+    minhas = perfil.tarefas.filter(mercado=perfil.mercado).order_by(por_horario, 'pk')
+    a_fazer = [t for t in minhas if not t.concluida]
+    feitas = [t for t in minhas if t.concluida]
+
+    return render(request, 'funcionarios/minhas_tarefas.html', {
+        'a_fazer': a_fazer,
+        'feitas': feitas,
+        'total': len(a_fazer) + len(feitas),
+        'sem_responsavel': Tarefa.objects.filter(
+            mercado=perfil.mercado, responsavel=None, concluida=False,
+        ).order_by(por_horario, 'pk'),
+        'pagina_atual': 'minhas_tarefas',
+    })
+
+
+@funcionario_required
+@require_POST
+def concluir_tarefa(request, tarefa_id):
+    """Conclui ou reabre uma tarefa da própria pessoa, ou conclui uma sem responsável."""
+    perfil = request.user.perfil
+    tarefa = get_object_or_404(
+        Tarefa, Q(responsavel=perfil) | Q(responsavel=None, concluida=False),
+        pk=tarefa_id, mercado=perfil.mercado,
+    )
+    tarefa.concluida = request.POST.get('concluida') == '1'
+    if tarefa.concluida:
+        tarefa.responsavel = perfil  # quem fez a tarefa livre fica registrado
+    tarefa.save()
+    return redirect('minhas_tarefas')
