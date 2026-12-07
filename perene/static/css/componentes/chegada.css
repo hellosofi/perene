@@ -1,0 +1,194 @@
+/*
+ * Descubra: a chegada do lote de teste (chegada_lote.html e o quadro do estoque).
+ *   .chegada__cartao            um lote para escolher
+ *   .chegada__ficha             o cartão aberto, com os dados se escrevendo
+ *   .chegada-fala               fala do Pepe com o rosto dele
+ *   .cartao-lote--chegou        o lote que desliza até a coluna
+ *   .chegada-resultado          a explicação, embaixo do lote
+ */
+
+.chegada {
+    display: grid;
+    justify-items: center;
+    padding: var(--espaco-5) var(--espaco-4);
+}
+
+.chegada__escolha,
+.chegada__ficha {
+    display: grid;
+    gap: var(--espaco-5);
+    width: 100%;
+    max-width: var(--largura-cartao-formulario);
+}
+
+.chegada__escolha[hidden],
+.chegada__ficha[hidden] {
+    display: none;
+}
+
+.chegada h1 {
+    margin: 0;
+    outline: none;
+}
+
+/* ------------------------------------------------------------------
+ * Escolher
+ * ---------------------------------------------------------------- */
+
+.chegada__pergunta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espaco-4);
+}
+
+.chegada__pergunta img {
+    width: var(--altura-texto-longo);
+}
+
+.chegada__cartoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espaco-3);
+}
+
+.chegada__cartao {
+    display: grid;
+    align-content: space-between;
+    gap: var(--espaco-3);
+    min-height: var(--altura-texto-longo);
+    padding: var(--espaco-4);
+    border: var(--borda-media) solid transparent;
+    border-radius: var(--raio-l);
+    background: var(--quadro-critico);
+    color: var(--cor-texto);
+    font-family: var(--fonte-texto);
+    font-size: var(--texto-m);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--transicao);
+}
+
+.chegada__cartao--ok { background: var(--quadro-ok); }
+.chegada__cartao--vence-logo { background: var(--quadro-atencao); }
+
+.chegada__cartao:hover {
+    border-color: var(--cor-selecionado);
+}
+
+/* o mesmo nome nos dois faz o cartão se transformar na ficha */
+.chegada__cartao.esta-escolhido,
+.chegada__ficha {
+    view-transition-name: lote-chegando;
+}
+
+/* ------------------------------------------------------------------
+ * Registrar
+ * ---------------------------------------------------------------- */
+
+.chegada__ficha {
+    padding: var(--espaco-5);
+    border-radius: var(--raio-l);
+    background: var(--cor-superficie-suave);
+}
+
+.chegada__dados {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espaco-3);
+    margin: 0;
+}
+
+.chegada__dados > div {
+    padding: var(--espaco-3) var(--espaco-4);
+    border-radius: var(--raio-m);
+    background: var(--cor-superficie);
+}
+
+.chegada__dados dt {
+    font-size: var(--texto-xs);
+    color: var(--cor-texto-suave);
+}
+
+.chegada__dados dd {
+    min-height: var(--espaco-5); /* a ficha não cresce enquanto escreve */
+    margin: 0;
+    font-weight: var(--peso-forte);
+}
+
+.chegada-fala {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    margin: 0;
+    font-size: var(--texto-s);
+}
+
+.chegada-fala img {
+    flex-shrink: 0;
+    width: var(--area-toque);
+    border-radius: var(--raio-pilula);
+}
+
+.chegada__comentario {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 400ms ease;
+}
+
+.esta-pronta .chegada__comentario {
+    visibility: visible;
+    opacity: 1;
+}
+
+.chegada__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-3);
+}
+
+.esta-pronta .chegada__registrar {
+    animation: chegada-destaque 900ms ease 2;
+}
+
+@keyframes chegada-destaque {
+    50% { box-shadow: 0 0 0 var(--espaco-2) var(--cor-foco-anel); }
+}
+
+/* ------------------------------------------------------------------
+ * Chegar ao estoque
+ * ---------------------------------------------------------------- */
+
+.cartao-lote--chegou {
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0 var(--borda-media) var(--cor-primaria);
+    animation: chegada-desliza 900ms cubic-bezier(0.2, 0.8, 0.3, 1) 300ms backwards;
+}
+
+@keyframes chegada-desliza {
+    from {
+        opacity: 0;
+        transform: translateY(calc(var(--espaco-9) * -4)) rotate(-4deg);
+    }
+}
+
+.esta-subindo {
+    animation: chegada-sobe 500ms ease;
+}
+
+@keyframes chegada-sobe {
+    50% { transform: scale(1.6); }
+}
+
+.chegada-resultado {
+    display: grid;
+    justify-items: start;
+    gap: var(--espaco-2);
+    padding: var(--espaco-2);
+    animation: chegada-aparece 400ms ease 1200ms backwards;
+}
+
+@keyframes chegada-aparece {
+    from { opacity: 0; }
+}

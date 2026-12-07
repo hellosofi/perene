@@ -339,6 +339,53 @@ DICAS['adicionar_produto'] = DICAS['lista_produtos']
 DICAS['nova_tarefa'] = DICAS['funcionarios']
 
 
+# ---------------------------------------------------------------------------
+# Descubra: modo teste (ver demo.py)
+# ---------------------------------------------------------------------------
+
+# No teste, estas falas entram no lugar das falas de DICAS. Quem lê é sempre um gestor
+# conhecendo o Perene, mesmo quando ele está vendo a tela da funcionária.
+ABERTURA_DEMO = 'Oi! {fala}'
+FALAS_DEMO = {
+    'gestor': {
+        'visao_geral': 'Este é o meu mercadinho de teste! Aqui você vê o que precisa resolver no dia.',
+        'lista_produtos': 'Aqui cada lote fica na coluna da situação dele. Toque em Receber um lote para testar!',
+        'funcionarios': 'Aqui você divide as tarefas e acompanha o que cada pessoa já fez.',
+        'notificacoes': 'Aqui ficam os avisos do estoque e os comunicados que você envia para a equipe.',
+    },
+    'funcionario': {
+        'visao_geral': 'A sua equipe vê o mesmo resumo que você. Assim, todo mundo sabe o que é urgente.',
+        'lista_produtos': 'É por aqui que a sua equipe começa. Toque em mim e pergunte as tarefas da Ana!',
+        'notificacoes': 'Os comunicados que você envia chegam aqui. A equipe lê, mas não envia.',
+    },
+}
+
+# chegada do lote de teste. As chaves de 'modelos' são as mesmas de demo.MODELOS
+CHEGADA = {
+    'pergunta': 'O que chegou hoje?',
+    # entra depois da explicação quando o gestor registra o lote como a Ana
+    'equipe': 'Quando a sua equipe registra, você vê na hora na sua conta.',
+    'modelos': {
+        'ok': {
+            'comentario': 'Vence só daqui a 60 dias. Esse está tranquilo!',
+            'explicacao': 'Ficou em Tudo certo: a validade está longe e tem bastante no estoque.',
+        },
+        'vence-logo': {
+            'comentario': 'Vence em 3 dias. Vou ficar de olho!',
+            'explicacao': 'Ficou em Atenção porque vence logo. Dá tempo de fazer promoção ou doar.',
+        },
+        'vencido': {
+            'comentario': 'Opa, esse venceu ontem!',
+            'explicacao': 'Ficou em Crítico porque já venceu. Retire da venda e não doe.',
+        },
+        'avariado': {
+            'comentario': 'A validade está boa, mas a embalagem chegou danificada.',
+            'explicacao': 'Ficou em Crítico porque está avariado. Retire da venda e não doe.',
+        },
+    },
+}
+
+
 def papel_de(user):
     """'gestor' ou 'funcionario'; quem não tem perfil é tratado como visitante."""
     perfil = getattr(user, 'perfil', None)
@@ -349,8 +396,10 @@ def perguntas_para(papel):
     return [p for p in PERGUNTAS if papel in p['para']]
 
 
-def fala_da_tela(tela, padrao=FALA_PADRAO):
-    return DICAS.get(tela, {}).get('fala', padrao)
+def fala_da_tela(tela, padrao=FALA_PADRAO, papel_demo=None):
+    """papel_demo: 'gestor' ou 'funcionario' no modo teste; None fora dele."""
+    padrao = DICAS.get(tela, {}).get('fala', padrao)
+    return FALAS_DEMO.get(papel_demo, {}).get(tela, padrao)
 
 
 def perguntas_da_tela(papel, tela):

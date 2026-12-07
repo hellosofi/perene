@@ -40,7 +40,16 @@
             <span class="indicador__detalhe">pessoa{{ total_funcionarios|pluralize }} cadastrada{{ total_funcionarios|pluralize }}</span>
         </div>
 
-        {% if user.perfil.papel == 'gestor' %}
+        {% if user.perfil.mercado.demo %}
+        <div class="indicador indicador--amarelo">
+            <span class="indicador__rotulo">Convide a equipe</span>
+            <span class="indicador__detalhe">Na sua conta, aqui fica o código que você passa para quem vai entrar no mercado.</span>
+            <form method="post" action="{% url 'trocar_papel' %}">
+                {% csrf_token %}
+                <button type="submit" class="botao-texto">Ver o que a equipe vê</button>
+            </form>
+        </div>
+        {% elif user.perfil.papel == 'gestor' %}
         <div class="indicador indicador--amarelo">
             <span class="indicador__rotulo">Convide a equipe</span>
             <span class="equipe__codigo-caixa">

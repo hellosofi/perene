@@ -298,3 +298,75 @@ def pepe_digitado(request):
         # o desenho do Pepe aparece quando está tudo em dia
         'arte': 'dados_url' in pronta and not resposta['itens'],
     })
+
+
+# ---------------------------------------------------------------------------
+# Descubra: modo teste, sem conta (dados em demo.py, falas em pepe.py)
+# ---------------------------------------------------------------------------
+
+from django.contrib.auth.views import LogoutView
+
+from . import demo
+from .models import Mercado
+from .pepe import CHEGADA
+from .utils import em_demo
+
+
+@require_POST
+def descubra(request):
+    """Abre um mercado de teste novo. Quem já está logado continua na própria conta."""
+    if not request.user.is_authenticated:
+        login(request, demo.criar_demo())
+        request.session.set_expiry(demo.DURACAO)
+    return redirect('visao_geral')
+
+
+@login_required
+@require_POST
+def trocar_papel(request):
+    """O gestor vê o app como a equipe dele vê, e volta. Só existe no modo teste."""
+    if not em_demo(request.user):
+        raise Http404
+    perfil = demo.outro_papel(request.user.perfil)
+    login(request, perfil.usuario)
+    request.session.set_expiry(demo.DURACAO)
+    if perfil.papel == 'gestor':
+        return redirect('funcionarios')
+    # o funcionário de verdade também começa pelo estoque; trocou=1 abre a explicação
+    return redirect(reverse('lista_produtos') + '?trocou=1')
+
+
+class Sair(LogoutView):
+    """Sai da conta. No modo teste, também apaga o mercado de teste."""
+
+    def post(self, request, *args, **kwargs):
+        mercado = mercado_do_usuario(request.user) if em_demo(request.user) else None
+        resposta = super().post(request, *args, **kwargs)
+        if mercado:
+            demo.apagar(Mercado.objects.filter(pk=mercado.pk))
+        return resposta
+
+
+@login_required
+def chegada_lote(request):
+    """A pessoa escolhe o que chegou, vê o registro e o lote vai para o estoque."""
+    if not em_demo(request.user):
+        raise Http404
+
+    if request.method == 'POST':
+        chave = request.POST.get('modelo')
+        if chave not in demo.MODELOS:
+            raise Http404
+        lote = demo.registrar_chegada(mercado_do_usuario(request.user), chave)
+        # o estoque lê isto uma vez só, para mostrar o lote chegando
+        request.session['chegada'] = {'lote': lote.pk, 'modelo': chave}
+        return redirect('lista_produtos')
+
+    return render(request, 'chegada_lote.html', {
+        'pergunta': CHEGADA['pergunta'],
+        'modelos': [
+            {**modelo, **CHEGADA['modelos'][chave], 'chave': chave, 'validade': demo.validade_em(modelo['dias'])}
+            for chave, modelo in demo.MODELOS.items()
+        ],
+        'pagina_atual': 'inventario',
+    })

@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="{% static 'css/componentes/aviso.css' %}">
     <link rel="stylesheet" href="{% static 'css/componentes/botao.css' %}">
     <link rel="stylesheet" href="{% static 'css/componentes/notificacoes.css' %}">
+    {% if user.perfil.mercado.demo %}<link rel="stylesheet" href="{% static 'css/componentes/faixa-demo.css' %}">{% endif %}
     <link rel="stylesheet" href="{% static 'css/layout/casca.css' %}">
     <link rel="stylesheet" href="{% static 'css/componentes/pepe.css' %}">
     {% block estilos %}{% endblock %}
@@ -72,7 +73,7 @@
         </nav>
 
         <div class="casca__rodape">
-            {% if user.perfil.papel == 'gestor' %}
+            {% if user.perfil.papel == 'gestor' and not user.perfil.mercado.demo %}
             <a href="{% url 'admin:index' %}" class="menu-lateral__item">
                 <svg width="19" height="19" aria-hidden="true"><use href="#icon-settings"/></svg>
                 Configurações
@@ -108,6 +109,8 @@
                 <span class="casca__avatar" title="{{ user.first_name|default:user.username }}">{{ user.first_name|default:user.username|slice:":2"|upper }}</span>
             </div>
         </header>
+
+        {% if user.perfil.mercado.demo %}{% include "faixa_demo.html" %}{% endif %}
 
         {% if messages %}
         <div class="casca__mensagens">
@@ -160,7 +163,7 @@
 
 </div>
 
-{% include "pepe.html" with flutuante=True %}
+{% block pepe %}{% include "pepe.html" with flutuante=True %}{% endblock %}
 
 <script src="{% static 'js/notificacoes.js' %}"></script>
 <script src="{% static 'js/pepe.js' %}"></script>

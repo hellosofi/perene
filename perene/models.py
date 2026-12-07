@@ -16,6 +16,7 @@ class Mercado(models.Model):
     nome = models.CharField(max_length=200)
     cidade = models.CharField(max_length=100, blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
+    demo = models.BooleanField('mercado de teste', default=False, editable=False)  # ver demo.py
     codigo_convite = models.CharField(
         max_length=8, unique=True, default=gerar_codigo_convite, editable=False
     )    

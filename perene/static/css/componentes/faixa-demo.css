@@ -1,0 +1,95 @@
+/*
+ * Faixa do modo teste (Descubra), no topo das telas internas.
+ *   .faixa-demo__texto             o aviso
+ *   .faixa-demo__acao              link ou botão
+ *   .faixa-demo__acao--destaque    a ação principal
+ *   .faixa-demo__acao--sair        só a partir do tablet
+ *   .faixa-demo--equipe            quando o gestor está vendo a conta da funcionária
+ *   .faixa-demo__contexto          o que muda para a equipe dele
+ */
+
+.faixa-demo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-1) var(--espaco-3);
+    margin: var(--espaco-3) var(--espaco-4) 0;
+    padding: var(--espaco-2) var(--espaco-4);
+    border-radius: var(--raio-l);
+    background: var(--cor-aviso-fundo);
+    color: var(--cor-texto);
+    font-size: var(--texto-s);
+}
+
+.faixa-demo__texto {
+    flex: 1 1 100%;
+    margin: 0;
+}
+
+.faixa-demo__acao {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--area-toque);
+    padding: 0;
+    border: none;
+    border-radius: var(--raio-pilula);
+    background: none;
+    color: var(--cor-texto);
+    font-family: var(--fonte-texto);
+    font-size: var(--texto-s);
+    font-weight: var(--peso-forte);
+    cursor: pointer;
+}
+
+.faixa-demo__acao--destaque {
+    padding: 0 var(--espaco-4);
+    background: var(--cor-primaria);
+    color: var(--cor-texto-invertido);
+}
+
+.faixa-demo__acao--destaque:hover {
+    background: var(--cor-primaria-hover);
+    text-decoration: none;
+}
+
+.faixa-demo--equipe {
+    background: var(--cor-marca-suave);
+}
+
+.faixa-demo__contexto {
+    flex: 1 1 100%;
+}
+
+.faixa-demo__contexto summary {
+    padding: var(--espaco-3) 0;
+    font-weight: var(--peso-forte);
+    cursor: pointer;
+}
+
+.faixa-demo__contexto ul {
+    display: grid;
+    gap: var(--espaco-2);
+    margin: 0 0 var(--espaco-2);
+    padding-left: var(--espaco-4);
+}
+
+/* no celular, o Sair do menu de baixo já encerra o teste */
+.faixa-demo__acao--sair {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .faixa-demo__acao--sair {
+        display: inline-flex;
+    }
+
+    .faixa-demo__texto {
+        flex: 1;
+    }
+}
+
+@media (min-width: 1024px) {
+    .faixa-demo {
+        margin: var(--espaco-3) var(--espaco-6) var(--espaco-4);
+    }
+}

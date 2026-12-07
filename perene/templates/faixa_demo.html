@@ -1,0 +1,26 @@
+{# Faixa do Descubra (modo teste). Quem lê é um gestor conhecendo o Perene, mesmo na visão da equipe. #}
+<form method="post" action="{% url 'sair' %}" class="faixa-demo{% if user.perfil.papel == 'funcionario' %} faixa-demo--equipe{% endif %}" aria-label="Modo teste">
+    {% csrf_token %}
+    {% if user.perfil.papel == 'funcionario' %}
+    <p class="faixa-demo__texto"><strong>É isto que a sua equipe vê.</strong> Você está na conta da {{ user.first_name }}, funcionária de teste.</p>
+    <button type="submit" formaction="{% url 'trocar_papel' %}" class="faixa-demo__acao faixa-demo__acao--destaque">Voltar para gestor</button>
+    <a href="{% url 'chegada_lote' %}" class="faixa-demo__acao">Receber um lote</a>
+    {% else %}
+    <p class="faixa-demo__texto"><strong>Modo teste.</strong> Os dados são fictícios.</p>
+    <a href="{% url 'chegada_lote' %}" class="faixa-demo__acao faixa-demo__acao--destaque">Receber um lote</a>
+    <button type="submit" formaction="{% url 'trocar_papel' %}" class="faixa-demo__acao">Ver como funcionário</button>
+    {% endif %}
+    <button type="submit" name="next" value="{% url 'cadastro_gestor' %}" class="faixa-demo__acao">Criar minha conta</button>
+    <button type="submit" class="faixa-demo__acao faixa-demo__acao--sair">Sair do teste</button>
+
+    {% if user.perfil.papel == 'funcionario' %}
+    <details class="faixa-demo__contexto"{% if request.GET.trocou %} open{% endif %}>
+        <summary>O que muda para a sua equipe?</summary>
+        <ul>
+            <li><strong>A equipe faz:</strong> consulta o estoque, registra lotes e pergunta ao Pepe quais são as tarefas do dia.</li>
+            <li><strong>Só você faz:</strong> cria tarefas, convida pessoas e envia comunicados.</li>
+            <li><strong>Você ganha:</strong> cada lote que a equipe registra aparece na hora na sua conta.</li>
+        </ul>
+    </details>
+    {% endif %}
+</form>

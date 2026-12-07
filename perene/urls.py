@@ -1,5 +1,4 @@
 from django.urls import path
-from django.contrib.auth.views import LogoutView
 from . import views
 
 urlpatterns = [
@@ -8,7 +7,10 @@ urlpatterns = [
     path("funcionario/cadastro/", views.CadastroFuncionario.as_view(), name="cadastro_funcionario"),
     path("gestor/entrar/", views.LoginGestor.as_view(), name="login_gestor"),
     path("gestor/cadastro/", views.CadastroGestor.as_view(), name="cadastro_gestor"),
-    path("sair/", LogoutView.as_view(), name="sair"),
+    path("sair/", views.Sair.as_view(), name="sair"),
+    path("descubra/", views.descubra, name="descubra"),
+    path("descubra/lote/", views.chegada_lote, name="chegada_lote"),
+    path("descubra/papel/", views.trocar_papel, name="trocar_papel"),
     path("visao-geral/", views.visao_geral, name="visao_geral"),
     path("notificacoes/", views.notificacoes, name="notificacoes"),
     path("notificacoes/lidas/", views.marcar_notificacoes_lidas, name="marcar_notificacoes_lidas"),

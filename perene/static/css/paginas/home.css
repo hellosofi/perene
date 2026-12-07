@@ -245,6 +245,26 @@
     text-decoration: none;
 }
 
+.home-hero__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-3);
+}
+
+/* "Descubra": abre o modo teste */
+.home-hero__ver--cheio {
+    border-color: transparent;
+    background: var(--cor-superficie);
+    color: var(--cor-primaria);
+    font-family: var(--fonte-texto);
+    font-weight: var(--peso-forte);
+    cursor: pointer;
+}
+
+.home-hero__ver--cheio:hover {
+    background: var(--cor-marca-suave);
+}
+
 /* cartões flutuantes */
 .home-hero__cartoes {
     position: absolute;

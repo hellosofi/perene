@@ -77,10 +77,21 @@
                 do bairro e organiza as tarefas da equipe. Tudo vira indicador ESG, sem planilha.
             </p>
 
-            <a href="#como-funciona" class="home-hero__ver">
-                <svg width="18" height="18" aria-hidden="true"><use href="#icon-play"/></svg>
-                Ver como funciona
-            </a>
+            <div class="home-hero__acoes">
+                {% if not user.is_authenticated %}
+                <form method="post" action="{% url 'descubra' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="home-hero__ver home-hero__ver--cheio">
+                        <svg width="18" height="18" aria-hidden="true"><use href="#icon-spark"/></svg>
+                        Descubra sem criar conta
+                    </button>
+                </form>
+                {% endif %}
+                <a href="#como-funciona" class="home-hero__ver">
+                    <svg width="18" height="18" aria-hidden="true"><use href="#icon-play"/></svg>
+                    Ver como funciona
+                </a>
+            </div>
         </div>
 
         <!-- cartões do app flutuando (ilustrativos) -->

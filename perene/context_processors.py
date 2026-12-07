@@ -3,7 +3,7 @@ from django.urls import reverse
 
 from . import pepe as falas
 from .models import Notificacao
-from .utils import mercado_do_usuario                                   # 9.4
+from .utils import em_demo, mercado_do_usuario                                   # 9.4
 
 
 def notificacoes(request):
@@ -48,11 +48,14 @@ def pepe(request):
     # nome da rota aberta, para o Pepe dar a dica da tela (None em página de erro)
     tela = request.resolver_match.url_name if request.resolver_match else None
 
+    papel_demo = falas.papel_de(request.user) if em_demo(request.user) else None
+
     abertura = falas.ABERTURA_VISITANTE
     if request.user.is_authenticated:
-        abertura = falas.ABERTURA_LOGADO.format(
+        modelo = falas.ABERTURA_DEMO if papel_demo else falas.ABERTURA_LOGADO
+        abertura = modelo.format(
             nome=request.user.first_name or request.user.username,
-            fala=falas.fala_da_tela(tela),
+            fala=falas.fala_da_tela(tela, papel_demo=papel_demo),
         )
 
     return {
@@ -60,7 +63,7 @@ def pepe(request):
         'pepe_brincadeiras': falas.BRINCADEIRAS,
         'pepe_perguntas_home': [p for p in falas.PERGUNTAS if p.get('na_home')],
         'pepe_abertura': abertura,
-        'pepe_convite': falas.fala_da_tela(tela, falas.CONVITE),
+        'pepe_convite': falas.fala_da_tela(tela, falas.CONVITE, papel_demo),
         'pepe_despedida': falas.DESPEDIDA,
         'pepe_carregando': falas.CARREGANDO,
         'pepe_erro': falas.ERRO,
