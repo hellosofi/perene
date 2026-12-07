@@ -69616,6 +69616,1366 @@
           ]
         }
       ]
+    },
+    {
+      "type": "frame",
+      "id": "JFWry",
+      "x": 1880,
+      "y": 11974,
+      "name": "11h · Pepe — campo para digitar",
+      "width": 1760,
+      "fill": "$creme",
+      "layout": "vertical",
+      "gap": 40,
+      "padding": 64,
+      "children": [
+        {
+          "type": "text",
+          "id": "UjSb3",
+          "name": "Título",
+          "fill": "$marinho",
+          "content": "Campo para digitar no chat do Pepe",
+          "fontFamily": "$font-display",
+          "fontSize": 48,
+          "fontWeight": "normal"
+        },
+        {
+          "type": "frame",
+          "id": "A5MEaQ",
+          "name": "Componente",
+          "width": 384,
+          "layout": "vertical",
+          "gap": 12,
+          "children": [
+            {
+              "type": "text",
+              "id": "MEQII",
+              "name": "Legenda",
+              "fill": "$marinho-suave",
+              "content": "Rodapé com campo (só para quem está logado)",
+              "fontFamily": "$font-body",
+              "fontSize": 14,
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "h8LmVU",
+              "name": "Pepe/Rodapé com campo",
+              "reusable": true,
+              "width": "fill_container",
+              "fill": "$branco-puro",
+              "stroke": "$linha",
+              "strokeWidth": {
+                "top": 1
+              },
+              "strokeAlignment": "inner",
+              "layout": "vertical",
+              "gap": 4,
+              "padding": [
+                12,
+                16,
+                8,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Z6rafs",
+                  "name": "Linha do campo",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "c6gwPX",
+                      "name": "Campo",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$branco-puro",
+                      "cornerRadius": "$radius-pill",
+                      "stroke": "$linha",
+                      "strokeWidth": 2,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Qw8kv",
+                          "name": "Texto do campo",
+                          "fill": "$marinho-suave",
+                          "content": "Escreva sua dúvida",
+                          "fontFamily": "$font-body",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lGxU4",
+                      "name": "Enviar",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$ciano-escuro",
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "oq3e2",
+                          "name": "Ícone enviar",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "send-horizontal",
+                          "library": "lucide",
+                          "fill": "$branco-puro"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Y16Q0q",
+                  "name": "Ação",
+                  "height": 40,
+                  "gap": 8,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "T5EFjf",
+                      "name": "Ícone da ação",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "rotate-ccw",
+                      "library": "lucide",
+                      "fill": "$ciano-escuro"
+                    },
+                    {
+                      "type": "text",
+                      "id": "fcaDi",
+                      "name": "Rótulo da ação",
+                      "fill": "$ciano-escuro",
+                      "content": "Ver todas as perguntas",
+                      "fontFamily": "$font-body",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "mQljV",
+          "name": "Linha",
+          "width": "fill_container",
+          "gap": 32,
+          "children": [
+            {
+              "type": "frame",
+              "id": "ijuhe",
+              "name": "Início",
+              "width": 384,
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "QwjWo",
+                  "name": "Legenda",
+                  "fill": "$marinho-suave",
+                  "content": "Início",
+                  "fontFamily": "$font-body",
+                  "fontSize": 14,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "XxEfJ",
+                  "name": "Janela · Início",
+                  "clip": true,
+                  "width": 384,
+                  "height": 620,
+                  "fill": "$branco-puro",
+                  "cornerRadius": "$radius-app-l",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#2D364E33",
+                    "offset": {
+                      "x": 0,
+                      "y": 16
+                    },
+                    "blur": 40
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "wmBzd",
+                      "type": "ref",
+                      "ref": "GYdUT",
+                      "name": "Cabeçalho"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vSRA7",
+                      "name": "Conversa",
+                      "clip": true,
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": [
+                        20,
+                        16
+                      ],
+                      "children": [
+                        {
+                          "id": "EtkHF",
+                          "type": "ref",
+                          "ref": "eCMJ9",
+                          "name": "Fala do Pepe",
+                          "descendants": {
+                            "tI7IK": {
+                              "content": "Oi, Sônia! Aqui ficam os produtos e os lotes. O que você quer saber?"
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "j2boK",
+                          "name": "Opções",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "id": "Jz5O4",
+                              "type": "ref",
+                              "ref": "XPOtV",
+                              "name": "O que preciso resolver hoje?",
+                              "descendants": {
+                                "AtrGt": {
+                                  "icon": "sparkles"
+                                },
+                                "i0OUi8": {
+                                  "content": "O que preciso resolver hoje?"
+                                }
+                              }
+                            },
+                            {
+                              "id": "waopu",
+                              "type": "ref",
+                              "ref": "XPOtV",
+                              "name": "O que vence esta semana?",
+                              "descendants": {
+                                "AtrGt": {
+                                  "icon": "calendar-clock"
+                                },
+                                "i0OUi8": {
+                                  "content": "O que vence esta semana?"
+                                }
+                              }
+                            },
+                            {
+                              "id": "u9KCjZ",
+                              "type": "ref",
+                              "ref": "XPOtV",
+                              "name": "O que preciso repor?",
+                              "descendants": {
+                                "AtrGt": {
+                                  "icon": "package-plus"
+                                },
+                                "i0OUi8": {
+                                  "content": "O que preciso repor?"
+                                }
+                              }
+                            },
+                            {
+                              "id": "ZmzKB",
+                              "type": "ref",
+                              "ref": "XPOtV",
+                              "name": "Como convido minha equipe?",
+                              "descendants": {
+                                "AtrGt": {
+                                  "icon": "user-plus"
+                                },
+                                "i0OUi8": {
+                                  "content": "Como convido minha equipe?"
+                                }
+                              }
+                            },
+                            {
+                              "id": "yHPOz",
+                              "type": "ref",
+                              "ref": "XPOtV",
+                              "name": "O que é ESG?",
+                              "descendants": {
+                                "AtrGt": {
+                                  "icon": "leaf"
+                                },
+                                "i0OUi8": {
+                                  "content": "O que é ESG?"
+                                }
+                              }
+                            },
+                            {
+                              "id": "yJfUN",
+                              "type": "ref",
+                              "ref": "XPOtV",
+                              "name": "Minha dúvida não está aqui",
+                              "descendants": {
+                                "AtrGt": {
+                                  "icon": "circle-help"
+                                },
+                                "i0OUi8": {
+                                  "content": "Minha dúvida não está aqui"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "pLUBB",
+                      "type": "ref",
+                      "ref": "h8LmVU",
+                      "name": "Rodapé com campo",
+                      "width": "fill_container",
+                      "descendants": {
+                        "T5EFjf": {
+                          "icon": "x"
+                        },
+                        "fcaDi": {
+                          "content": "Agora não"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "uw0es",
+              "name": "Digitando",
+              "width": 384,
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "tG8di",
+                  "name": "Legenda",
+                  "fill": "$marinho-suave",
+                  "content": "Digitando",
+                  "fontFamily": "$font-body",
+                  "fontSize": 14,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "qqREc",
+                  "name": "Janela · Digitando",
+                  "clip": true,
+                  "width": 384,
+                  "height": 620,
+                  "fill": "$branco-puro",
+                  "cornerRadius": "$radius-app-l",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#2D364E33",
+                    "offset": {
+                      "x": 0,
+                      "y": 16
+                    },
+                    "blur": 40
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "mlObV",
+                      "type": "ref",
+                      "ref": "GYdUT",
+                      "name": "Cabeçalho"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HbwG4",
+                      "name": "Conversa",
+                      "clip": true,
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": [
+                        20,
+                        16
+                      ],
+                      "children": [
+                        {
+                          "id": "L9VmSq",
+                          "type": "ref",
+                          "ref": "eCMJ9",
+                          "name": "Fala do Pepe",
+                          "descendants": {
+                            "tI7IK": {
+                              "content": "Oi, Sônia! Aqui ficam os produtos e os lotes. O que você quer saber?"
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "LbmAf",
+                          "name": "Opções",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "id": "a9c5Vf",
+                              "type": "ref",
+                              "ref": "XPOtV",
+                              "name": "O que preciso resolver hoje?",
+                              "descendants": {
+                                "AtrGt": {
+                                  "icon": "sparkles"
+                                },
+                                "i0OUi8": {
+                                  "content": "O que preciso resolver hoje?"
+                                }
+                              }
+                            },
+                            {
+                              "id": "YmdFd",
+                              "type": "ref",
+                              "ref": "XPOtV",
+                              "name": "O que vence esta semana?",
+                              "descendants": {
+                                "AtrGt": {
+                                  "icon": "calendar-clock"
+                                },
+                                "i0OUi8": {
+                                  "content": "O que vence esta semana?"
+                                }
+                              }
+                            },
+                            {
+                              "id": "onoSI",
+                              "type": "ref",
+                              "ref": "XPOtV",
+                              "name": "O que preciso repor?",
+                              "descendants": {
+                                "AtrGt": {
+                                  "icon": "package-plus"
+                                },
+                                "i0OUi8": {
+                                  "content": "O que preciso repor?"
+                                }
+                              }
+                            },
+                            {
+                              "id": "yjXdx",
+                              "type": "ref",
+                              "ref": "XPOtV",
+                              "name": "Como convido minha equipe?",
+                              "descendants": {
+                                "AtrGt": {
+                                  "icon": "user-plus"
+                                },
+                                "i0OUi8": {
+                                  "content": "Como convido minha equipe?"
+                                }
+                              }
+                            },
+                            {
+                              "id": "U8u53c",
+                              "type": "ref",
+                              "ref": "XPOtV",
+                              "name": "O que é ESG?",
+                              "descendants": {
+                                "AtrGt": {
+                                  "icon": "leaf"
+                                },
+                                "i0OUi8": {
+                                  "content": "O que é ESG?"
+                                }
+                              }
+                            },
+                            {
+                              "id": "XQ7ur",
+                              "type": "ref",
+                              "ref": "XPOtV",
+                              "name": "Minha dúvida não está aqui",
+                              "descendants": {
+                                "AtrGt": {
+                                  "icon": "circle-help"
+                                },
+                                "i0OUi8": {
+                                  "content": "Minha dúvida não está aqui"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "XULfC",
+                      "type": "ref",
+                      "ref": "h8LmVU",
+                      "name": "Rodapé com campo",
+                      "width": "fill_container",
+                      "descendants": {
+                        "c6gwPX": {
+                          "stroke": "$ciano-escuro"
+                        },
+                        "Qw8kv": {
+                          "content": "tem leite no estoque?",
+                          "fill": "$marinho"
+                        },
+                        "T5EFjf": {
+                          "icon": "x"
+                        },
+                        "fcaDi": {
+                          "content": "Agora não"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "JHmnV",
+              "name": "Um produto",
+              "width": 384,
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ssEPX",
+                  "name": "Legenda",
+                  "fill": "$marinho-suave",
+                  "content": "Um produto",
+                  "fontFamily": "$font-body",
+                  "fontSize": 14,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "W3TJd",
+                  "name": "Janela · Um produto",
+                  "clip": true,
+                  "width": 384,
+                  "height": 620,
+                  "fill": "$branco-puro",
+                  "cornerRadius": "$radius-app-l",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#2D364E33",
+                    "offset": {
+                      "x": 0,
+                      "y": 16
+                    },
+                    "blur": 40
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "Fdkhq",
+                      "type": "ref",
+                      "ref": "GYdUT",
+                      "name": "Cabeçalho"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "A2BUsO",
+                      "name": "Conversa",
+                      "clip": true,
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": [
+                        20,
+                        16
+                      ],
+                      "children": [
+                        {
+                          "id": "FUtdX",
+                          "type": "ref",
+                          "ref": "FqzOp",
+                          "name": "Fala da pessoa",
+                          "descendants": {
+                            "U9GgpE": {
+                              "content": "tem leite no estoque?"
+                            }
+                          }
+                        },
+                        {
+                          "id": "x8T924",
+                          "type": "ref",
+                          "ref": "eCMJ9",
+                          "name": "Fala do Pepe",
+                          "descendants": {
+                            "tI7IK": {
+                              "content": "Tem 12 un. de Leite integral para vender."
+                            }
+                          }
+                        },
+                        {
+                          "id": "f4E4D9",
+                          "type": "ref",
+                          "ref": "tJk1F",
+                          "name": "Leite integral",
+                          "descendants": {
+                            "nyK81": {
+                              "fill": "$ciano-claro"
+                            },
+                            "o5Tvh": {
+                              "icon": "package"
+                            },
+                            "l1mGwc": {
+                              "content": "Leite integral"
+                            },
+                            "wmP2V": {
+                              "content": "12 un. para vender"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "G69OT",
+                      "type": "ref",
+                      "ref": "h8LmVU",
+                      "name": "Rodapé com campo",
+                      "width": "fill_container"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "zgfR0",
+              "name": "Com lote vencido",
+              "width": 384,
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "nv1aq",
+                  "name": "Legenda",
+                  "fill": "$marinho-suave",
+                  "content": "Com lote vencido",
+                  "fontFamily": "$font-body",
+                  "fontSize": 14,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "j4MFXM",
+                  "name": "Janela · Com lote vencido",
+                  "clip": true,
+                  "width": 384,
+                  "height": 620,
+                  "fill": "$branco-puro",
+                  "cornerRadius": "$radius-app-l",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#2D364E33",
+                    "offset": {
+                      "x": 0,
+                      "y": 16
+                    },
+                    "blur": 40
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "sFpCm",
+                      "type": "ref",
+                      "ref": "GYdUT",
+                      "name": "Cabeçalho"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "E9Q2V",
+                      "name": "Conversa",
+                      "clip": true,
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": [
+                        20,
+                        16
+                      ],
+                      "children": [
+                        {
+                          "id": "hRDON",
+                          "type": "ref",
+                          "ref": "FqzOp",
+                          "name": "Fala da pessoa",
+                          "descendants": {
+                            "U9GgpE": {
+                              "content": "tem leite no estoque?"
+                            }
+                          }
+                        },
+                        {
+                          "id": "q9u2v",
+                          "type": "ref",
+                          "ref": "eCMJ9",
+                          "name": "Fala do Pepe",
+                          "descendants": {
+                            "tI7IK": {
+                              "content": "Tem 12 un. de Leite integral para vender. Outras 3 estão vencidas ou avariadas: não venda nem doe."
+                            }
+                          }
+                        },
+                        {
+                          "id": "QpnbG",
+                          "type": "ref",
+                          "ref": "tJk1F",
+                          "name": "Leite integral",
+                          "descendants": {
+                            "nyK81": {
+                              "fill": "$laranja"
+                            },
+                            "o5Tvh": {
+                              "icon": "triangle-alert"
+                            },
+                            "l1mGwc": {
+                              "content": "Leite integral"
+                            },
+                            "wmP2V": {
+                              "content": "12 un. para vender · 3 vencidas ou avariadas"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "B2kHZ",
+                      "type": "ref",
+                      "ref": "h8LmVU",
+                      "name": "Rodapé com campo",
+                      "width": "fill_container"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "NsiJe",
+          "name": "Linha",
+          "width": "fill_container",
+          "gap": 32,
+          "children": [
+            {
+              "type": "frame",
+              "id": "UOw4u",
+              "name": "Vários produtos",
+              "width": 384,
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "nKo5e",
+                  "name": "Legenda",
+                  "fill": "$marinho-suave",
+                  "content": "Vários produtos",
+                  "fontFamily": "$font-body",
+                  "fontSize": 14,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "c8f1N",
+                  "name": "Janela · Vários produtos",
+                  "clip": true,
+                  "width": 384,
+                  "height": 620,
+                  "fill": "$branco-puro",
+                  "cornerRadius": "$radius-app-l",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#2D364E33",
+                    "offset": {
+                      "x": 0,
+                      "y": 16
+                    },
+                    "blur": 40
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "dOJrD",
+                      "type": "ref",
+                      "ref": "GYdUT",
+                      "name": "Cabeçalho"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "YWH0H",
+                      "name": "Conversa",
+                      "clip": true,
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": [
+                        20,
+                        16
+                      ],
+                      "children": [
+                        {
+                          "id": "K11YSB",
+                          "type": "ref",
+                          "ref": "FqzOp",
+                          "name": "Fala da pessoa",
+                          "descendants": {
+                            "U9GgpE": {
+                              "content": "leite"
+                            }
+                          }
+                        },
+                        {
+                          "id": "SmGqy",
+                          "type": "ref",
+                          "ref": "eCMJ9",
+                          "name": "Fala do Pepe",
+                          "descendants": {
+                            "tI7IK": {
+                              "content": "Achei 3 produtos com esse nome."
+                            }
+                          }
+                        },
+                        {
+                          "id": "G8Msg",
+                          "type": "ref",
+                          "ref": "tJk1F",
+                          "name": "Leite integral",
+                          "descendants": {
+                            "nyK81": {
+                              "fill": "$ciano-claro"
+                            },
+                            "o5Tvh": {
+                              "icon": "package"
+                            },
+                            "l1mGwc": {
+                              "content": "Leite integral"
+                            },
+                            "wmP2V": {
+                              "content": "12 un. para vender"
+                            }
+                          }
+                        },
+                        {
+                          "id": "k3Bz6p",
+                          "type": "ref",
+                          "ref": "tJk1F",
+                          "name": "Leite desnatado",
+                          "descendants": {
+                            "nyK81": {
+                              "fill": "$ciano-claro"
+                            },
+                            "o5Tvh": {
+                              "icon": "package"
+                            },
+                            "l1mGwc": {
+                              "content": "Leite desnatado"
+                            },
+                            "wmP2V": {
+                              "content": "8 un. para vender"
+                            }
+                          }
+                        },
+                        {
+                          "id": "NktwS",
+                          "type": "ref",
+                          "ref": "tJk1F",
+                          "name": "Leite em pó",
+                          "descendants": {
+                            "nyK81": {
+                              "fill": "$amarelo"
+                            },
+                            "o5Tvh": {
+                              "icon": "package"
+                            },
+                            "l1mGwc": {
+                              "content": "Leite em pó"
+                            },
+                            "wmP2V": {
+                              "content": "Nenhum lote"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "Nh6wB",
+                      "type": "ref",
+                      "ref": "h8LmVU",
+                      "name": "Rodapé com campo",
+                      "width": "fill_container"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "EY6F1",
+              "name": "Entendeu a pergunta",
+              "width": 384,
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "LTsJW",
+                  "name": "Legenda",
+                  "fill": "$marinho-suave",
+                  "content": "Entendeu a pergunta",
+                  "fontFamily": "$font-body",
+                  "fontSize": 14,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "xNea8",
+                  "name": "Janela · Entendeu a pergunta",
+                  "clip": true,
+                  "width": 384,
+                  "height": 620,
+                  "fill": "$branco-puro",
+                  "cornerRadius": "$radius-app-l",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#2D364E33",
+                    "offset": {
+                      "x": 0,
+                      "y": 16
+                    },
+                    "blur": 40
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "c1j4Zm",
+                      "type": "ref",
+                      "ref": "GYdUT",
+                      "name": "Cabeçalho"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WvtIA",
+                      "name": "Conversa",
+                      "clip": true,
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": [
+                        20,
+                        16
+                      ],
+                      "children": [
+                        {
+                          "id": "q7d1vW",
+                          "type": "ref",
+                          "ref": "FqzOp",
+                          "name": "Fala da pessoa",
+                          "descendants": {
+                            "U9GgpE": {
+                              "content": "como chamo um funcionário?"
+                            }
+                          }
+                        },
+                        {
+                          "id": "LqU2e",
+                          "type": "ref",
+                          "ref": "eCMJ9",
+                          "name": "Fala do Pepe",
+                          "descendants": {
+                            "tI7IK": {
+                              "content": "Na tela Equipe, copie o código do mercado e mande para quem vai entrar."
+                            }
+                          }
+                        },
+                        {
+                          "id": "imHDf",
+                          "type": "ref",
+                          "ref": "U1WIK",
+                          "name": "Abrir a Equipe",
+                          "width": "fill_container",
+                          "height": 48,
+                          "descendants": {
+                            "DLhSC": {
+                              "icon": "users"
+                            },
+                            "z5S2ek": {
+                              "content": "Abrir a Equipe"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "g7a1oh",
+                      "type": "ref",
+                      "ref": "h8LmVU",
+                      "name": "Rodapé com campo",
+                      "width": "fill_container"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "D3t69",
+              "name": "Não entendeu",
+              "width": 384,
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "UhD7U",
+                  "name": "Legenda",
+                  "fill": "$marinho-suave",
+                  "content": "Não entendeu",
+                  "fontFamily": "$font-body",
+                  "fontSize": 14,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "KqltX",
+                  "name": "Janela · Não entendeu",
+                  "clip": true,
+                  "width": 384,
+                  "height": 620,
+                  "fill": "$branco-puro",
+                  "cornerRadius": "$radius-app-l",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#2D364E33",
+                    "offset": {
+                      "x": 0,
+                      "y": 16
+                    },
+                    "blur": 40
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "v2as0k",
+                      "type": "ref",
+                      "ref": "GYdUT",
+                      "name": "Cabeçalho"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p8AzXG",
+                      "name": "Conversa",
+                      "clip": true,
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": [
+                        20,
+                        16
+                      ],
+                      "children": [
+                        {
+                          "id": "JUuvf",
+                          "type": "ref",
+                          "ref": "FqzOp",
+                          "name": "Fala da pessoa",
+                          "descendants": {
+                            "U9GgpE": {
+                              "content": "qual a previsão do tempo?"
+                            }
+                          }
+                        },
+                        {
+                          "id": "KuaFY",
+                          "type": "ref",
+                          "ref": "eCMJ9",
+                          "name": "Fala do Pepe",
+                          "descendants": {
+                            "tI7IK": {
+                              "content": "Essa eu não entendi. Tente o nome de um produto ou escolha uma pergunta."
+                            }
+                          }
+                        },
+                        {
+                          "id": "Yk3HC",
+                          "type": "ref",
+                          "ref": "U1WIK",
+                          "name": "Ver os contatos",
+                          "width": "fill_container",
+                          "height": 48,
+                          "descendants": {
+                            "DLhSC": {
+                              "icon": "message-circle"
+                            },
+                            "z5S2ek": {
+                              "content": "Ver os contatos"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "YM0FY",
+                      "type": "ref",
+                      "ref": "h8LmVU",
+                      "name": "Rodapé com campo",
+                      "width": "fill_container"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "Trc01",
+      "x": 7770,
+      "y": 10954,
+      "name": "11i · Digitando com o Pepe (mobile)",
+      "clip": true,
+      "width": 390,
+      "height": 844,
+      "fill": "$branco-puro",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "e2Eil4",
+          "name": "Janela · Digitando",
+          "clip": true,
+          "width": 390,
+          "height": 552,
+          "fill": "$branco-puro",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "mMqfx",
+              "type": "ref",
+              "ref": "GYdUT",
+              "name": "Cabeçalho"
+            },
+            {
+              "type": "frame",
+              "id": "jbPlO",
+              "name": "Conversa",
+              "clip": true,
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                20,
+                16
+              ],
+              "children": [
+                {
+                  "id": "noOMc",
+                  "type": "ref",
+                  "ref": "eCMJ9",
+                  "name": "Fala do Pepe",
+                  "descendants": {
+                    "tI7IK": {
+                      "content": "Oi, Rafael! Aqui ficam os produtos e os lotes. O que você quer saber?"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "QnLdr",
+                  "name": "Opções",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "id": "IvCYh",
+                      "type": "ref",
+                      "ref": "XPOtV",
+                      "name": "O que vence esta semana?",
+                      "descendants": {
+                        "AtrGt": {
+                          "icon": "calendar-clock",
+                          "library": "lucide"
+                        },
+                        "i0OUi8": {
+                          "content": "O que vence esta semana?"
+                        }
+                      }
+                    },
+                    {
+                      "id": "vjEIe",
+                      "type": "ref",
+                      "ref": "XPOtV",
+                      "name": "Por que meu lote está em Atenção?",
+                      "descendants": {
+                        "AtrGt": {
+                          "icon": "clock-alert",
+                          "library": "lucide"
+                        },
+                        "i0OUi8": {
+                          "content": "Por que meu lote está em Atenção?"
+                        }
+                      }
+                    },
+                    {
+                      "id": "e74Vr4",
+                      "type": "ref",
+                      "ref": "XPOtV",
+                      "name": "Como registro um lote?",
+                      "descendants": {
+                        "AtrGt": {
+                          "icon": "package-plus",
+                          "library": "lucide"
+                        },
+                        "i0OUi8": {
+                          "content": "Como registro um lote?"
+                        }
+                      }
+                    },
+                    {
+                      "id": "Y9d5a",
+                      "type": "ref",
+                      "ref": "XPOtV",
+                      "name": "Quais são as minhas tarefas?",
+                      "descendants": {
+                        "AtrGt": {
+                          "icon": "list-checks",
+                          "library": "lucide"
+                        },
+                        "i0OUi8": {
+                          "content": "Quais são as minhas tarefas?"
+                        }
+                      }
+                    },
+                    {
+                      "id": "W0W70o",
+                      "type": "ref",
+                      "ref": "XPOtV",
+                      "name": "O que é ESG?",
+                      "descendants": {
+                        "AtrGt": {
+                          "icon": "leaf",
+                          "library": "lucide"
+                        },
+                        "i0OUi8": {
+                          "content": "O que é ESG?"
+                        }
+                      }
+                    },
+                    {
+                      "id": "zssUd",
+                      "type": "ref",
+                      "ref": "XPOtV",
+                      "name": "Minha dúvida não está aqui",
+                      "descendants": {
+                        "AtrGt": {
+                          "icon": "circle-help"
+                        },
+                        "i0OUi8": {
+                          "content": "Minha dúvida não está aqui"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "nloNy",
+              "type": "ref",
+              "ref": "h8LmVU",
+              "name": "Rodapé com campo",
+              "width": "fill_container",
+              "descendants": {
+                "c6gwPX": {
+                  "stroke": "$ciano-escuro"
+                },
+                "Qw8kv": {
+                  "content": "tem leite no estoque?",
+                  "fill": "$marinho"
+                },
+                "T5EFjf": {
+                  "icon": "x"
+                },
+                "fcaDi": {
+                  "content": "Agora não"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "JwhnF",
+          "name": "Teclado do celular",
+          "width": "fill_container",
+          "height": "fill_container",
+          "fill": "$placeholder",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "KAs5I",
+              "name": "Legenda do teclado",
+              "fill": "$marinho-suave",
+              "content": "Teclado do celular",
+              "fontFamily": "$font-body",
+              "fontSize": 14,
+              "fontWeight": "normal"
+            }
+          ]
+        }
+      ]
     }
   ],
   "variables": {
