@@ -53,6 +53,10 @@ DESPEDIDA = 'Combinado! Se precisar, é só me chamar.'
 CARREGANDO = 'Só um instante, estou olhando…'
 ERRO = 'Não consegui ver isso agora. Confira sua internet e tente de novo.'
 
+# página não encontrada (404.html)
+TITULO_404 = 'Ops, essa página não está na cesta!'
+TEXTO_404 = 'Procurei por aqui e não achei. O endereço pode estar errado ou a página mudou de lugar.'
+
 
 # ---------------------------------------------------------------------------
 # Respostas com dados do mercado

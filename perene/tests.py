@@ -26,7 +26,7 @@ from .forms import (
     LoginFuncionarioForm, LoginGestorForm,
 )
 from .models import Mercado, Notificacao, Perfil, gerar_codigo_convite
-from .pepe import DICAS, PERGUNTAS
+from .pepe import DICAS, PERGUNTAS, TITULO_404
 from .utils import mercado_do_usuario
 
 User = get_user_model()
@@ -851,6 +851,31 @@ class DicaEmCadaTelaTests(BaseTeste):
         ids = self.ids(self.gestor, 'visao_geral')
         for pergunta in ('avariado', 'nova-tarefa', 'comunicado'):
             self.assertNotIn(pergunta, ids)
+
+
+class PaginaNaoEncontradaTests(BaseTeste):
+    """O Pepe aparece no 404 e leva cada pessoa para o seu começo."""
+
+    def conferir(self, rota, endereco='/nao-existe/'):
+        resposta = self.client.get(endereco)
+        self.assertContains(resposta, TITULO_404, status_code=404)
+        self.assertContains(resposta, f'href="{reverse(rota)}" class="botao"', status_code=404)
+
+    def test_visitante_volta_para_o_inicio(self):
+        self.conferir('index')
+
+    def test_gestor_volta_para_a_visao_geral(self):
+        self.client.force_login(criar_gestor(criar_mercado()))
+        self.conferir('visao_geral')
+
+    def test_funcionario_volta_para_o_estoque(self):
+        self.client.force_login(criar_funcionario(criar_mercado()))
+        self.conferir('lista_produtos')
+
+    def test_produto_de_outro_mercado_mostra_o_pepe(self):
+        produto = criar_produto(criar_mercado('Outro'))
+        self.client.force_login(criar_gestor(criar_mercado('Meu')))
+        self.conferir('visao_geral', reverse('detalhe_produto', args=[produto.id]))
 
 
 class RespostasComDadosDoPepeTests(BaseTeste):

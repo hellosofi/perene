@@ -64,6 +64,8 @@ def pepe(request):
         'pepe_despedida': falas.DESPEDIDA,
         'pepe_carregando': falas.CARREGANDO,
         'pepe_erro': falas.ERRO,
+        'pepe_404_titulo': falas.TITULO_404,
+        'pepe_404_texto': falas.TEXTO_404,
         'pepe_perguntas': [
             para_o_template(p) for p in falas.perguntas_da_tela(falas.papel_de(request.user), tela)
         ],
