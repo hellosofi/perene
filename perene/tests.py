@@ -5,6 +5,7 @@ Organização (pirâmide de testes):
   - Integração: telas de login/cadastro, logout e proteção de acesso.
 Os testes de sistema (Selenium) ficam em tests_selenium.py.
 """
+from datetime import time
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
@@ -656,6 +657,29 @@ class ProtecaoDeAcessoTests(BaseTeste):
     def test_menu_do_funcionario_nao_tem_o_link_da_equipe(self):
         self.client.force_login(criar_funcionario(self.mercado))
         self.assertNotContains(self.client.get(reverse('lista_produtos')), reverse('funcionarios'))
+
+
+class LinkParaEquipeTests(BaseTeste):
+    """A tela Equipe é só para gestores: o funcionário não pode ver link para ela."""
+
+    def setUp(self):
+        mercado = criar_mercado()
+        self.gestor = criar_gestor(mercado)
+        self.funcionario = criar_funcionario(mercado)
+        tarefa = criar_tarefa(mercado, horario=time(0))  # sempre atrasada
+        Notificacao.objects.create(
+            mercado=mercado, tipo='tarefa', tarefa=tarefa, titulo='Tarefa nova', mensagem='Repor iogurtes',
+        )
+
+    def test_so_o_gestor_ve_o_link(self):
+        for rota in ('visao_geral', 'notificacoes'):
+            with self.subTest(rota=rota):
+                self.client.force_login(self.gestor)
+                self.assertContains(self.client.get(reverse(rota)), 'Ver tarefas')
+                self.client.force_login(self.funcionario)
+                resposta = self.client.get(reverse(rota))
+                self.assertNotContains(resposta, 'Ver tarefas')
+                self.assertNotContains(resposta, f'href="{reverse("funcionarios")}"')
 
 
 class VisaoGeralPorMercadoTests(BaseTeste):
