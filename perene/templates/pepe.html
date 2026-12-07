@@ -4,9 +4,9 @@
 
     {% if flutuante %}
     <div class="pepe__canto">
-        <p class="pepe__convite" data-pepe-convite data-despedida="{{ pepe_despedida }}" hidden>
+        <p class="pepe__convite" data-pepe-convite data-pessoa="{{ user.pk }}" data-despedida="{{ pepe_despedida }}" hidden>
             <span data-pepe-convite-texto role="status">{{ pepe_convite }}</span>
-            <button type="button" class="pepe__convite-fechar" data-pepe-dispensar aria-label="Fechar o convite do Pepe">
+            <button type="button" class="pepe__convite-fechar" data-pepe-dispensar aria-label="Fechar a dica do Pepe">
                 <svg width="16" height="16" aria-hidden="true"><use href="#icon-close"/></svg>
             </button>
         </p>

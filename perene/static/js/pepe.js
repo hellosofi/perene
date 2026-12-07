@@ -57,15 +57,19 @@ if (pepeChat) {
         parte('voltar').hidden = !respondendo;
     };
 
-    // o convite aparece até a pessoa dispensar ou abrir o chat pela primeira vez
+    // o balão mostra a dica da tela até a pessoa fechar ou abrir o chat naquela tela.
+    // Guarda pelo texto: cada tela tem o seu, e uma dica nova volta a aparecer.
+    const conviteVisto = convite
+        && `pepe-visto-${convite.dataset.pessoa}-${parte('convite-texto').textContent}`;
+
     const dispensarConvite = () => {
         if (!convite) return;
         convite.hidden = true;
-        localStorage.setItem('pepe-convite-visto', 'sim');
+        localStorage.setItem(conviteVisto, 'sim');
     };
 
     if (convite) {
-        convite.hidden = localStorage.getItem('pepe-convite-visto') === 'sim';
+        convite.hidden = localStorage.getItem(conviteVisto) === 'sim';
         parte('dispensar').addEventListener('click', dispensarConvite);
     }
 

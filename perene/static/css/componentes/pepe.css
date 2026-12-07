@@ -21,10 +21,14 @@
     display: flex;
     align-items: center;
     gap: var(--espaco-3);
+    pointer-events: none; /* o espaço vazio em volta não bloqueia a tela */
 }
+
+.pepe__canto > * { pointer-events: auto; }
 
 .pepe__botao {
     display: grid;
+    flex: none;
     place-items: center;
     width: 68px;
     height: 68px;
@@ -38,20 +42,23 @@
 .pepe__botao img { width: 48px; transition: transform var(--transicao); }
 .pepe__botao:hover img { transform: rotate(-8deg); }
 
+/* balão com a dica da tela: estreito no celular para não cobrir a lista */
 .pepe__convite {
-    display: none;
+    display: flex;
     align-items: center;
+    max-width: 240px;
     gap: var(--espaco-1);
-    padding-left: var(--espaco-4);
+    padding: var(--espaco-2) 0 var(--espaco-2) var(--espaco-4);
     border-radius: 20px 20px 6px 20px;
     background: var(--cor-superficie);
     box-shadow: var(--home-sombra-flutuante);
-    font-size: var(--texto-s);
+    font-size: var(--texto-xs);
     font-weight: var(--peso-forte);
 }
 
 .pepe__convite-fechar {
     display: grid;
+    flex: none;
     place-items: center;
     width: var(--area-toque);
     height: var(--area-toque);
@@ -242,7 +249,10 @@
         bottom: var(--espaco-6);
     }
 
-    .pepe__convite { display: flex; }
+    .pepe__convite {
+        max-width: 320px;
+        font-size: var(--texto-s);
+    }
 }
 
 @media (min-width: 720px) {

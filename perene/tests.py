@@ -26,7 +26,7 @@ from .forms import (
     LoginFuncionarioForm, LoginGestorForm,
 )
 from .models import Mercado, Notificacao, Perfil, gerar_codigo_convite
-from .pepe import PERGUNTAS
+from .pepe import DICAS, PERGUNTAS
 from .utils import mercado_do_usuario
 
 User = get_user_model()
@@ -792,6 +792,65 @@ class ChatDoPepeTests(BaseTeste):
     def test_pepe_chama_a_pessoa_pelo_nome(self):
         self.client.force_login(criar_gestor(self.mercado, nome='Sônia'))
         self.assertContains(self.client.get(reverse('visao_geral')), 'Oi, Sônia!')
+
+
+class DicaEmCadaTelaTests(BaseTeste):
+    """O Pepe fala da tela aberta e mostra primeiro as perguntas dela."""
+
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.produto = criar_produto(self.mercado)
+        self.gestor = criar_gestor(self.mercado)
+        self.funcionario = criar_funcionario(self.mercado)
+
+    def abrir(self, usuario, rota):
+        self.client.force_login(usuario)
+        args = [self.produto.id] if rota in ('detalhe_produto', 'adicionar_lote') else []
+        return self.client.get(reverse(rota, args=args))
+
+    def ids(self, usuario, rota):
+        return [p['id'] for p in self.abrir(usuario, rota).context['pepe_perguntas']]
+
+    def test_dicas_citam_telas_e_perguntas_que_existem(self):
+        existentes = {p['id'] for p in PERGUNTAS}
+        for rota, dica in DICAS.items():
+            with self.subTest(rota):
+                self.assertLessEqual(set(dica['perguntas']), existentes)
+                resposta = self.abrir(self.gestor, rota)
+                self.assertEqual(resposta.context['pepe_convite'], dica['fala'])  # balão
+                self.assertIn(dica['fala'], resposta.context['pepe_abertura'])    # chat
+
+    def test_pergunta_so_na_tela_esta_em_alguma_dica(self):
+        citadas = {i for dica in DICAS.values() for i in dica['perguntas']}
+        for p in PERGUNTAS:
+            if p.get('so_na_tela'):
+                self.assertIn(p['id'], citadas)
+
+    def test_perguntas_da_tela_vem_primeiro(self):
+        casos = [
+            (self.gestor, 'visao_geral', ['hoje', 'repor']),
+            (self.gestor, 'lista_produtos', ['vence', 'repor', 'atencao']),
+            (self.gestor, 'detalhe_produto', ['atencao', 'avariado', 'lote']),
+            (self.gestor, 'adicionar_lote', ['avariado', 'atencao']),
+            (self.gestor, 'funcionarios', ['equipe', 'nova-tarefa']),
+            (self.gestor, 'notificacoes', ['comunicado', 'hoje']),
+            (self.funcionario, 'visao_geral', ['tarefas', 'vence']),
+            (self.funcionario, 'lista_produtos', ['vence', 'atencao', 'lote']),
+            (self.funcionario, 'detalhe_produto', ['atencao', 'avariado', 'lote']),
+            (self.funcionario, 'adicionar_lote', ['avariado', 'atencao']),
+            (self.funcionario, 'notificacoes', ['tarefas', 'vence']),
+        ]
+        for usuario, rota, primeiras in casos:
+            with self.subTest(papel=usuario.perfil.papel, rota=rota):
+                ids = self.ids(usuario, rota)
+                self.assertEqual(ids[:len(primeiras)], primeiras)
+                self.assertEqual(len(ids), len(set(ids)))
+                self.assertIn('outra', ids)
+
+    def test_pergunta_so_na_tela_nao_aparece_nas_outras(self):
+        ids = self.ids(self.gestor, 'visao_geral')
+        for pergunta in ('avariado', 'nova-tarefa', 'comunicado'):
+            self.assertNotIn(pergunta, ids)
 
 
 class RespostasComDadosDoPepeTests(BaseTeste):

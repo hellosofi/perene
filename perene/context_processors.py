@@ -45,18 +45,26 @@ def para_o_template(pergunta):
 
 def pepe(request):
     """Falas do Pepe para os templates (ver perene/pepe.py)."""
+    # nome da rota aberta, para o Pepe dar a dica da tela (None em página de erro)
+    tela = request.resolver_match.url_name if request.resolver_match else None
+
     abertura = falas.ABERTURA_VISITANTE
     if request.user.is_authenticated:
-        abertura = falas.ABERTURA_LOGADO.format(nome=request.user.first_name or request.user.username)
+        abertura = falas.ABERTURA_LOGADO.format(
+            nome=request.user.first_name or request.user.username,
+            fala=falas.fala_da_tela(tela),
+        )
 
     return {
         'pepe_apresentacao': falas.APRESENTACAO,
         'pepe_brincadeiras': falas.BRINCADEIRAS,
         'pepe_perguntas_home': [p for p in falas.PERGUNTAS if p.get('na_home')],
         'pepe_abertura': abertura,
-        'pepe_convite': falas.CONVITE,
+        'pepe_convite': falas.fala_da_tela(tela, falas.CONVITE),
         'pepe_despedida': falas.DESPEDIDA,
         'pepe_carregando': falas.CARREGANDO,
         'pepe_erro': falas.ERRO,
-        'pepe_perguntas': [para_o_template(p) for p in falas.perguntas_para(falas.papel_de(request.user))],
+        'pepe_perguntas': [
+            para_o_template(p) for p in falas.perguntas_da_tela(falas.papel_de(request.user), tela)
+        ],
     }

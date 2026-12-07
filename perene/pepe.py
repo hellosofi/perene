@@ -17,7 +17,10 @@ Campos de cada pergunta:
   funcao    (opcional, no lugar de resposta) função que recebe o usuário e devolve
             {'resposta': texto, 'itens': [item(...), ...]} com os dados do mercado dele
 
-As perguntas aparecem no chat na ordem desta lista.
+  so_na_tela (opcional) True para aparecer só nas telas que citam a pergunta em DICAS
+
+As perguntas aparecem no chat na ordem desta lista. As que estão na dica da tela
+aberta (ver DICAS, no fim do arquivo) vêm primeiro.
 """
 from datetime import timedelta
 
@@ -39,9 +42,10 @@ BRINCADEIRAS = ['Hihi, faz cócegas!', 'De novo!', 'Oiê!']
 
 # primeira fala do chat
 ABERTURA_VISITANTE = 'Oi! Eu sou o Pepe, seu guia no Perene. Como posso ajudar?'
-ABERTURA_LOGADO = 'Oi, {nome}! Como posso ajudar?'
+ABERTURA_LOGADO = 'Oi, {nome}! {fala}'
+FALA_PADRAO = 'Como posso ajudar?'  # nas telas que não têm dica
 
-# balão ao lado do botão flutuante
+# balão ao lado do botão flutuante, nas telas que não têm dica
 CONVITE = 'Oi! Precisa de ajuda?'
 DESPEDIDA = 'Combinado! Se precisar, é só me chamar.'
 
@@ -188,7 +192,7 @@ PERGUNTAS = [
         'resposta': 'Abra o produto no Estoque e toque em Registrar lote. Informe a quantidade, '
                     'a validade e o local.',
         'icone': 'icon-plus',
-        'para': ['funcionario'],
+        'para': ['gestor', 'funcionario'],
         'link': ('Abrir o Estoque', 'lista_produtos'),
     },
     {
@@ -215,8 +219,33 @@ PERGUNTAS = [
         'resposta': 'Porque ele vence logo ou o produto está acabando. Eu aviso antes para dar tempo '
                     'de fazer promoção, doar ou repor.',
         'icone': 'icon-clock',
-        'para': ['funcionario'],
+        'para': ['gestor', 'funcionario'],
         'na_home': True,
+    },
+    {
+        'id': 'avariado',
+        'pergunta': 'O que é um lote avariado?',
+        'resposta': 'É um lote com a embalagem danificada. Ele entra como Crítico: retire da venda e não doe.',
+        'icone': 'icon-box',
+        'para': ['gestor', 'funcionario'],
+        'so_na_tela': True,
+    },
+    {
+        'id': 'nova-tarefa',
+        'pergunta': 'Como crio uma tarefa?',
+        'resposta': 'Na tela Equipe, toque em Nova tarefa. Diga o que precisa ser feito e, se quiser, '
+                    'escolha o responsável e o horário.',
+        'icone': 'icon-list-check',
+        'para': ['gestor'],
+        'so_na_tela': True,
+    },
+    {
+        'id': 'comunicado',
+        'pergunta': 'Como envio um comunicado?',
+        'resposta': 'Em Notificações, escreva a mensagem, escolha para quem vai e toque em Enviar.',
+        'icone': 'icon-message',
+        'para': ['gestor'],
+        'so_na_tela': True,
     },
     {
         'id': 'cadastro',
@@ -247,6 +276,44 @@ PERGUNTAS = [
 ]
 
 
+# ---------------------------------------------------------------------------
+# Dica em cada tela
+# ---------------------------------------------------------------------------
+
+# nome da rota (urls.py): a fala, que aparece no balão ao lado do Pepe e na abertura
+# do chat, e as perguntas que vêm primeiro.
+# Cada pessoa só vê as perguntas do seu papel, então dá para misturar as duas listas.
+DICAS = {
+    'visao_geral': {
+        'fala': 'Aqui fica o resumo do mercado. Por onde começamos?',
+        'perguntas': ['hoje', 'repor', 'tarefas', 'vence'],
+    },
+    'lista_produtos': {
+        'fala': 'Aqui ficam os produtos e os lotes. O que você quer saber?',
+        'perguntas': ['vence', 'repor', 'atencao', 'lote'],
+    },
+    'detalhe_produto': {
+        'fala': 'Aqui ficam os lotes deste produto. Ficou com alguma dúvida?',
+        'perguntas': ['atencao', 'avariado', 'lote'],
+    },
+    'adicionar_lote': {
+        'fala': 'Vai registrar um lote? Confira a validade na embalagem.',
+        'perguntas': ['avariado', 'atencao'],
+    },
+    'funcionarios': {
+        'fala': 'Aqui você organiza a equipe e as tarefas. Como posso ajudar?',
+        'perguntas': ['equipe', 'nova-tarefa'],
+    },
+    'notificacoes': {
+        'fala': 'Aqui ficam os avisos do mercado. Como posso ajudar?',
+        'perguntas': ['comunicado', 'hoje', 'tarefas', 'vence'],
+    },
+}
+# estas rotas abrem um formulário por cima da mesma tela
+DICAS['adicionar_produto'] = DICAS['lista_produtos']
+DICAS['nova_tarefa'] = DICAS['funcionarios']
+
+
 def papel_de(user):
     """'gestor' ou 'funcionario'; quem não tem perfil é tratado como visitante."""
     perfil = getattr(user, 'perfil', None)
@@ -255,3 +322,16 @@ def papel_de(user):
 
 def perguntas_para(papel):
     return [p for p in PERGUNTAS if papel in p['para']]
+
+
+def fala_da_tela(tela, padrao=FALA_PADRAO):
+    return DICAS.get(tela, {}).get('fala', padrao)
+
+
+def perguntas_da_tela(papel, tela):
+    """As perguntas da dica da tela primeiro, depois as outras."""
+    ids = DICAS.get(tela, {}).get('perguntas', [])
+    perguntas = perguntas_para(papel)
+    primeiro = sorted((p for p in perguntas if p['id'] in ids), key=lambda p: ids.index(p['id']))
+    outras = [p for p in perguntas if p['id'] not in ids and not p.get('so_na_tela')]
+    return primeiro + outras
