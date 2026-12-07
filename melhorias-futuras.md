@@ -3,6 +3,7 @@
 Mudanças e correções planejadas para o Perene.
 
 ## Correções
+- [ ] Corrigir a cor da bolhinha do pepe
 
 ## Mudanças
 
