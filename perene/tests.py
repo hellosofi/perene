@@ -26,7 +26,10 @@ from .forms import (
     LoginFuncionarioForm, LoginGestorForm,
 )
 from .models import Mercado, Notificacao, Perfil, gerar_codigo_convite
-from .pepe import DICAS, PERGUNTAS, TITULO_404
+from .pepe import (
+    DICAS, NAO_ENTENDI, PERGUNTAS, TITULO_404,
+    achar_pergunta, palavras_de, perguntas_para,
+)
 from .utils import mercado_do_usuario
 
 User = get_user_model()
@@ -851,6 +854,103 @@ class DicaEmCadaTelaTests(BaseTeste):
         ids = self.ids(self.gestor, 'visao_geral')
         for pergunta in ('avariado', 'nova-tarefa', 'comunicado'):
             self.assertNotIn(pergunta, ids)
+
+
+class FraseDigitadaTests(BaseTeste):
+    """O Pepe entende o que a pessoa escreve, dentro do mercado e do papel dela."""
+
+    def setUp(self):
+        self.meu = criar_mercado('Meu mercado')
+        self.gestor = criar_gestor(self.meu)
+        self.funcionario = criar_funcionario(self.meu)
+
+    def escrever(self, frase, usuario=None):
+        self.client.force_login(usuario or self.gestor)
+        return self.client.post(reverse('pepe_digitado'), {'frase': frase}).json()
+
+    def resposta(self, frase, usuario=None):
+        return self.escrever(frase, usuario)['resposta']
+
+    def titulos(self, frase):
+        return [i['titulo'] for i in self.escrever(frase)['itens']]
+
+    def test_visitante_nao_tem_campo_nem_resposta(self):
+        self.assertNotContains(self.client.get(reverse('index')), 'data-pepe-campo')
+        self.assertEqual(self.client.post(reverse('pepe_digitado'), {'frase': 'leite'}).status_code, 302)
+
+    def test_quem_esta_logado_tem_o_campo(self):
+        self.client.force_login(self.funcionario)
+        self.assertContains(self.client.get(reverse('lista_produtos')), 'data-pepe-campo')
+
+    def test_um_produto(self):
+        criar_lote(criar_produto(self.meu, 'Leite integral'), quantidade=12)
+        for frase in ('tem leite no estoque?', 'LEITE', 'quantos leites ainda temos', 'qual a validade do leite?'):
+            with self.subTest(frase):
+                self.assertEqual(self.resposta(frase), 'Tem 12 un. de Leite integral para vender.')
+
+    def test_lote_vencido_ou_avariado_nao_conta_para_vender(self):
+        leite = criar_produto(self.meu, 'Leite integral')
+        criar_lote(leite, quantidade=2, validade=dias_a_partir_de_hoje(-1))
+        criar_lote(leite, quantidade=1, avariado=True)
+        self.assertEqual(
+            self.resposta('tem leite?'),
+            'Não tem Leite integral para vender. As 3 un. que restam estão vencidas ou avariadas.')
+        criar_lote(leite, quantidade=12)
+        self.assertEqual(
+            self.resposta('tem leite?'),
+            'Tem 12 un. de Leite integral para vender. Outras 3 estão vencidas ou avariadas: não venda nem doe.')
+
+    def test_produto_sem_lote(self):
+        criar_produto(self.meu, 'Leite integral')
+        self.assertEqual(self.resposta('leite'), 'Leite integral está cadastrado, mas não tem nenhum lote.')
+
+    def test_varios_produtos(self):
+        for nome in ('Leite integral', 'Leite em pó', 'Pão'):
+            criar_produto(self.meu, nome)
+        self.assertEqual(self.resposta('leite'), 'Achei 2 produtos com esse nome.')
+        self.assertEqual(self.titulos('leite'), ['Leite em pó', 'Leite integral'])
+        self.assertEqual(self.titulos('tem leite em po'), ['Leite em pó'])
+        self.assertEqual(self.titulos('pao'), ['Pão'])
+
+    def test_lista_no_maximo_5_produtos(self):
+        for n in range(7):
+            criar_produto(self.meu, f'Leite {n}')
+        dados = self.escrever('leite')
+        self.assertEqual(dados['resposta'], 'Achei 7 produtos com esse nome. Estes são os 5 primeiros.')
+        self.assertEqual(len(dados['itens']), 5)
+
+    def test_nao_confunde_produtos_parecidos(self):
+        criar_produto(self.meu, 'Salsicha')
+        criar_produto(self.meu, 'Leite de coco')
+        self.assertEqual(self.titulos('tem sal?'), [])
+        self.assertEqual(self.titulos('tem óleo de coco?'), [])
+
+    def test_nao_mostra_produto_de_outro_mercado(self):
+        criar_lote(criar_produto(criar_mercado('Outro'), 'Leite'))
+        self.assertEqual(self.resposta('leite'), NAO_ENTENDI)
+
+    def test_entende_duvidas(self):
+        dados = self.escrever('como chamo um funcionário?')
+        self.assertIn('copie o código do mercado', dados['resposta'])
+        self.assertEqual(dados['link_url'], reverse('funcionarios'))
+        self.assertIn('7 dias', self.resposta('o que tá vencendo?'))
+
+    def test_escrever_a_propria_pergunta_da_a_resposta_dela(self):
+        for usuario in (self.gestor, self.funcionario):
+            papel = usuario.perfil.papel
+            for p in perguntas_para(papel):
+                with self.subTest(papel=papel, pergunta=p['id']):
+                    self.assertEqual(achar_pergunta(papel, palavras_de(p['pergunta']))['id'], p['id'])
+
+    def test_funcionario_nao_recebe_resposta_do_gestor(self):
+        self.assertEqual(self.resposta('como chamo um funcionário?', self.funcionario), NAO_ENTENDI)
+
+    def test_nao_entendeu_mostra_os_contatos(self):
+        for frase in ('qual a previsão do tempo?', '', '???', 'x' * 500):
+            with self.subTest(frase[:10]):
+                dados = self.escrever(frase)
+                self.assertEqual(dados['resposta'], NAO_ENTENDI)
+                self.assertTrue(dados['link_url'])
 
 
 class PaginaNaoEncontradaTests(BaseTeste):

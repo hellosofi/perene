@@ -104,48 +104,82 @@ if (pepeChat) {
         return item;
     };
 
-    let perguntaAtual = null;
+    // o que está sendo respondido: { texto, url, corpo, resposta, linkTexto, linkUrl }
+    let atual = null;
 
-    const buscarDados = async (pergunta) => {
+    const mostrarLink = (texto, url) => {
+        link.hidden = !url;
+        link.textContent = texto || '';
+        link.href = url || '';
+    };
+
+    const buscarDados = async (pedido) => {
         parte('texto').textContent = resposta.dataset.carregando;
         parte('tentar').hidden = true;
         try {
-            const retorno = await fetch(pergunta.dataset.url);
+            const opcoes = pedido.corpo ? { method: 'POST', body: pedido.corpo } : {};
+            const retorno = await fetch(pedido.url, opcoes);
             if (!retorno.ok) throw new Error(retorno.status);
             const dados = await retorno.json();
-            if (perguntaAtual !== pergunta) return; // a pessoa já foi para outra pergunta
+            if (atual !== pedido) return; // a pessoa já foi para outra pergunta
             parte('texto').textContent = dados.resposta;
             parte('itens').replaceChildren(...dados.itens.map(criarItem));
-            parte('arte').hidden = dados.itens.length > 0;
+            // só a frase digitada manda "arte" e link; nos botões, o link já está na página
+            parte('arte').hidden = !(dados.arte ?? dados.itens.length === 0);
+            if (pedido.corpo) mostrarLink(dados.link_texto, dados.link_url);
         } catch {
-            if (perguntaAtual !== pergunta) return;
+            if (atual !== pedido) return;
             parte('texto').textContent = resposta.dataset.erro;
             parte('tentar').hidden = false;
         }
     };
 
+    const responder = (pedido) => {
+        atual = pedido;
+        mostrarResposta(true);
+        parte('escolhida').textContent = pedido.texto;
+        parte('itens').replaceChildren();
+        parte('arte').hidden = true;
+        parte('tentar').hidden = true;
+        mostrarLink(pedido.linkTexto, pedido.linkUrl);
+
+        if (pedido.url) buscarDados(pedido);
+        else parte('texto').textContent = pedido.resposta;
+    };
+
     pepeChat.querySelectorAll('[data-pepe-pergunta]').forEach((pergunta) => {
         pergunta.addEventListener('click', () => {
-            perguntaAtual = pergunta;
-            mostrarResposta(true);
-            parte('escolhida').textContent = pergunta.textContent.trim();
-            parte('itens').replaceChildren();
-            parte('arte').hidden = true;
-            parte('tentar').hidden = true;
-            link.hidden = !pergunta.dataset.linkUrl;
-            link.textContent = pergunta.dataset.linkTexto || '';
-            link.href = pergunta.dataset.linkUrl || '';
+            responder({ texto: pergunta.textContent.trim(), ...pergunta.dataset });
             parte('voltar').focus();
-
-            if (pergunta.dataset.url) buscarDados(pergunta);
-            else parte('texto').textContent = pergunta.dataset.resposta;
         });
     });
 
-    parte('tentar').addEventListener('click', () => buscarDados(perguntaAtual));
+    // campo para digitar: só existe para quem trabalha num mercado
+    const campo = parte('campo');
+    if (campo) {
+        campo.addEventListener('submit', (evento) => {
+            evento.preventDefault();
+            const texto = campo.elements.frase.value.trim();
+            if (!texto) return;
+            responder({ texto, url: campo.action, corpo: new FormData(campo) });
+            campo.reset();
+        });
+
+        // no celular, a janela encolhe para o teclado não esconder o campo
+        const tela = window.visualViewport;
+        const ajustarAoTeclado = () => {
+            if (tela.scale !== 1) return; // a pessoa deu zoom
+            janela.style.setProperty('--pepe-altura', `${tela.height}px`);
+            janela.style.setProperty('--pepe-topo', `${tela.offsetTop}px`);
+        };
+        tela?.addEventListener('resize', ajustarAoTeclado);
+        tela?.addEventListener('scroll', ajustarAoTeclado);
+    }
+
+    parte('tentar').addEventListener('click', () => buscarDados(atual));
 
     parte('voltar').addEventListener('click', () => {
-        perguntaAtual = null;
+        atual = null;
         mostrarResposta(false);
         inicio.querySelector('button').focus();
     });

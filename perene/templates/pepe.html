@@ -56,6 +56,16 @@
         </div>
 
         <footer class="pepe__rodape">
+            {% if pepe_campo %}
+            <form method="post" action="{% url 'pepe_digitado' %}" class="pepe__campo" data-pepe-campo>
+                {% csrf_token %}
+                <input type="text" name="frase" maxlength="{{ pepe_limite }}" autocomplete="off" enterkeyhint="send"
+                       placeholder="{{ pepe_campo }}" aria-label="{{ pepe_campo }}">
+                <button type="submit" aria-label="Enviar">
+                    <svg width="18" height="18" aria-hidden="true"><use href="#icon-send"/></svg>
+                </button>
+            </form>
+            {% endif %}
             <button type="button" class="botao-texto" data-pepe-agora-nao>Agora não</button>
             <button type="button" class="botao-texto" data-pepe-voltar hidden>Ver todas as perguntas</button>
         </footer>

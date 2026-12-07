@@ -68,10 +68,13 @@
 }
 
 /* janela */
+/* --pepe-altura e --pepe-topo: o pepe.js desconta o teclado do celular */
 .pepe__janela {
+    top: var(--pepe-topo, 0);
     width: 100%;
     max-width: none;
-    height: 100dvh;
+    height: var(--pepe-altura, 100dvh);
+    margin: 0;
     max-height: none;
     padding: 0;
     border: none;
@@ -233,10 +236,51 @@
 .pepe__rodape {
     display: flex;
     flex: none;
+    flex-wrap: wrap;
     justify-content: center;
     padding: 6px;
     border-top: var(--borda-fina) solid var(--cor-linha);
 }
+
+.pepe__campo {
+    display: flex;
+    flex: 1 0 100%;
+    gap: var(--espaco-2);
+    padding: 6px 10px 0;
+}
+
+.pepe__campo input {
+    flex: 1;
+    min-width: 0;
+    height: var(--area-toque);
+    padding: 0 var(--espaco-4);
+    border: var(--borda-media) solid var(--cor-linha);
+    border-radius: var(--raio-pilula);
+    background: var(--cor-superficie);
+    font-size: var(--texto-l); /* menor que 16px, o iPhone dá zoom sozinho */
+}
+
+.pepe__campo input::placeholder { color: var(--cor-texto-suave); opacity: 1; }
+
+.pepe__campo input:focus {
+    border-color: var(--cor-primaria);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--cor-foco-anel);
+}
+
+.pepe__campo button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--area-toque);
+    height: var(--area-toque);
+    border: none;
+    border-radius: 50%;
+    background: var(--cor-primaria);
+    color: var(--cor-texto-invertido);
+}
+
+.pepe__campo button:hover { background: var(--cor-primaria-hover); }
 
 /* espaço para o botão não cobrir o fim da tela */
 .casca__conteudo { padding-bottom: calc(var(--altura-menu-inferior) + 100px); }
@@ -260,7 +304,6 @@
         inset: auto var(--espaco-6) var(--espaco-6) auto;
         width: 384px;
         height: min(620px, calc(100dvh - 2 * var(--espaco-6)));
-        margin: 0;
         border-radius: var(--raio-l);
         box-shadow: var(--home-sombra-flutuante);
     }
