@@ -270,7 +270,8 @@ def visao_geral(request):
 
 from django.http import JsonResponse
 
-from .pepe import papel_de, perguntas_para
+from .context_processors import para_o_template
+from .pepe import papel_de, perguntas_para, responder_frase
 
 
 @login_required
@@ -280,3 +281,20 @@ def pepe_resposta(request, pergunta_id):
         if pergunta['id'] == pergunta_id and 'funcao' in pergunta:
             return JsonResponse(pergunta['funcao'](request.user))
     raise Http404
+
+
+@login_required
+@require_POST
+def pepe_digitado(request):
+    """Responde ao que a pessoa escreveu no chat. A frase não é guardada."""
+    if papel_de(request.user) == 'visitante':
+        raise Http404
+    resposta, pergunta = responder_frase(request.user, request.POST.get('frase', ''))
+    pronta = para_o_template(pergunta) if pergunta else {}
+    return JsonResponse({
+        **resposta,
+        'link_texto': pronta.get('link_texto', ''),
+        'link_url': pronta.get('link_url', ''),
+        # o desenho do Pepe aparece quando está tudo em dia
+        'arte': 'dados_url' in pronta and not resposta['itens'],
+    })

@@ -64,6 +64,9 @@ def pepe(request):
         'pepe_despedida': falas.DESPEDIDA,
         'pepe_carregando': falas.CARREGANDO,
         'pepe_erro': falas.ERRO,
+        # só quem trabalha num mercado pode digitar; para os outros fica vazio
+        'pepe_campo': falas.CAMPO if falas.papel_de(request.user) != 'visitante' else '',
+        'pepe_limite': falas.LIMITE_DA_FRASE,
         'pepe_404_titulo': falas.TITULO_404,
         'pepe_404_texto': falas.TEXTO_404,
         'pepe_perguntas': [

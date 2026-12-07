@@ -12,6 +12,7 @@ urlpatterns = [
     path("visao-geral/", views.visao_geral, name="visao_geral"),
     path("notificacoes/", views.notificacoes, name="notificacoes"),
     path("notificacoes/lidas/", views.marcar_notificacoes_lidas, name="marcar_notificacoes_lidas"),
+    path("pepe/digitado/", views.pepe_digitado, name="pepe_digitado"),
     path("pepe/<slug:pergunta_id>/", views.pepe_resposta, name="pepe_resposta"),
     path("notificacoes/comunicado/", views.enviar_comunicado, name="enviar_comunicado"),
     # path('adicionar/', views.Add_produto.as_view(), name="inserir_produto"),  # saiu do perene --> estoque

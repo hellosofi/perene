@@ -17,17 +17,22 @@ Campos de cada pergunta:
   funcao    (opcional, no lugar de resposta) função que recebe o usuário e devolve
             {'resposta': texto, 'itens': [item(...), ...]} com os dados do mercado dele
 
+  palavras  (opcional) o que faz o Pepe reconhecer a pergunta quando a pessoa digita.
+            Sem acento e em minúsculas. Com * no fim vale o começo da palavra:
+            'convid*' serve para convidar, convido e convidado
   so_na_tela (opcional) True para aparecer só nas telas que citam a pergunta em DICAS
 
 As perguntas aparecem no chat na ordem desta lista. As que estão na dica da tela
 aberta (ver DICAS, no fim do arquivo) vêm primeiro.
 """
+import re
+import unicodedata
 from datetime import timedelta
 
 from django.urls import reverse
 from django.utils import timezone
 
-from estoque.models import Lote
+from estoque.models import Lote, Produto
 
 from .situacao import situacao_do_mercado
 from .utils import mercado_do_usuario
@@ -52,6 +57,10 @@ DESPEDIDA = 'Combinado! Se precisar, é só me chamar.'
 # enquanto busca os dados, e se a busca falhar
 CARREGANDO = 'Só um instante, estou olhando…'
 ERRO = 'Não consegui ver isso agora. Confira sua internet e tente de novo.'
+
+# campo para digitar
+CAMPO = 'Escreva sua dúvida'
+NAO_ENTENDI = 'Essa eu não entendi. Tente o nome de um produto ou escolha uma pergunta.'
 
 # página não encontrada (404.html)
 TITULO_404 = 'Ops, essa página não está na cesta!'
@@ -148,6 +157,7 @@ def o_que_repor(user):
 PERGUNTAS = [
     {
         'id': 'hoje',
+        'palavras': ['resolver', 'hoje', 'prioridade', 'urgente', 'atrasad*', 'vencid*', 'venceu', 'venceram'],
         'pergunta': 'O que preciso resolver hoje?',
         'funcao': resolver_hoje,
         'icone': 'icon-spark',
@@ -163,6 +173,7 @@ PERGUNTAS = [
     },
     {
         'id': 'tarefas',
+        'palavras': ['tarefa', 'hoje', 'pendente', 'atrasad*'],
         'pergunta': 'Quais são as minhas tarefas?',
         'funcao': minhas_tarefas,
         'icone': 'icon-list-check',
@@ -170,6 +181,7 @@ PERGUNTAS = [
     },
     {
         'id': 'vence',
+        'palavras': ['vence', 'vencem', 'vencer', 'vencendo', 'vencimento', 'validade', 'semana', 'hoje'],
         'pergunta': 'O que vence esta semana?',
         'funcao': vence_esta_semana,
         'icone': 'icon-calendar',
@@ -177,6 +189,7 @@ PERGUNTAS = [
     },
     {
         'id': 'repor',
+        'palavras': ['repor', 'reposicao', 'falta', 'faltando', 'acabando', 'minimo', 'comprar'],
         'pergunta': 'O que preciso repor?',
         'funcao': o_que_repor,
         'icone': 'icon-box',
@@ -184,6 +197,7 @@ PERGUNTAS = [
     },
     {
         'id': 'equipe',
+        'palavras': ['equipe', 'convid*', 'convite', 'funcionario', 'chamo', 'chamar', 'codigo'],
         'pergunta': 'Como convido minha equipe?',
         'resposta': 'Na tela Equipe, copie o código do mercado e mande para quem vai entrar.',
         'icone': 'icon-users',
@@ -192,6 +206,7 @@ PERGUNTAS = [
     },
     {
         'id': 'lote',
+        'palavras': ['lote', 'registr*', 'cadastr*', 'adicion*'],
         'pergunta': 'Como registro um lote?',
         'resposta': 'Abra o produto no Estoque e toque em Registrar lote. Informe a quantidade, '
                     'a validade e o local.',
@@ -201,6 +216,7 @@ PERGUNTAS = [
     },
     {
         'id': 'esg',
+        'palavras': ['esg', 'sustentab*', 'ambiente', 'governanca'],
         'pergunta': 'O que é ESG?',
         'resposta': 'É cuidar de três coisas: ambiente, pessoas e gestão. No mercado, isso é '
                     'desperdiçar menos, apoiar a equipe e o bairro e manter tudo registrado.',
@@ -219,6 +235,7 @@ PERGUNTAS = [
     },
     {
         'id': 'atencao',
+        'palavras': ['atencao', 'alerta', 'lote'],
         'pergunta': 'Por que meu lote está em Atenção?',
         'resposta': 'Porque ele vence logo ou o produto está acabando. Eu aviso antes para dar tempo '
                     'de fazer promoção, doar ou repor.',
@@ -228,6 +245,7 @@ PERGUNTAS = [
     },
     {
         'id': 'avariado',
+        'palavras': ['avari*', 'danific*', 'amassad*', 'lote'],
         'pergunta': 'O que é um lote avariado?',
         'resposta': 'É um lote com a embalagem danificada. Ele entra como Crítico: retire da venda e não doe.',
         'icone': 'icon-box',
@@ -236,6 +254,7 @@ PERGUNTAS = [
     },
     {
         'id': 'nova-tarefa',
+        'palavras': ['tarefa', 'crio', 'criar', 'nova'],
         'pergunta': 'Como crio uma tarefa?',
         'resposta': 'Na tela Equipe, toque em Nova tarefa. Diga o que precisa ser feito e, se quiser, '
                     'escolha o responsável e o horário.',
@@ -245,6 +264,7 @@ PERGUNTAS = [
     },
     {
         'id': 'comunicado',
+        'palavras': ['comunicado', 'aviso', 'avisar', 'mensagem', 'envio', 'enviar'],
         'pergunta': 'Como envio um comunicado?',
         'resposta': 'Em Notificações, escreva a mensagem, escolha para quem vai e toque em Enviar.',
         'icone': 'icon-message',
@@ -270,6 +290,7 @@ PERGUNTAS = [
     },
     {
         'id': 'outra',
+        'palavras': ['duvida', 'contato', 'email', 'ajuda'],
         'pergunta': 'Minha dúvida não está aqui',
         'resposta': 'Essa eu ainda não sei. Quer falar com a equipe do Perene?',
         'icone': 'icon-help',
@@ -339,3 +360,133 @@ def perguntas_da_tela(papel, tela):
     primeiro = sorted((p for p in perguntas if p['id'] in ids), key=lambda p: ids.index(p['id']))
     outras = [p for p in perguntas if p['id'] not in ids and not p.get('so_na_tela')]
     return primeiro + outras
+
+
+# ---------------------------------------------------------------------------
+# Campo para digitar: sem IA, procura palavras conhecidas
+# ---------------------------------------------------------------------------
+
+LIMITE_DA_FRASE = 100
+MAXIMO_DE_PRODUTOS = 5
+
+# frases que começam assim costumam ser dúvidas, não busca de produto
+COMECO_DE_DUVIDA = ('como ', 'por que ', 'porque ', 'o que e ')
+
+
+def palavras_de(texto):
+    """'Tem PÃES?' vira ['tem', 'pae']: minúsculas, sem acento, pontuação nem s do plural."""
+    sem_acento = unicodedata.normalize('NFKD', texto.lower()).encode('ascii', 'ignore').decode()
+    return [p[:-1] if len(p) > 3 and p.endswith('s') else p for p in re.findall(r'[a-z0-9]+', sem_acento)]
+
+
+# não ajudam a achar o produto
+COMUNS = set(palavras_de(
+    'a o as os um uma e de do da dos das no na nos nas em com para pra por que qual quais '
+    'quanto quanta quantos quantas quando onde como cade tem temos tenho ter ha existe ainda sobrou '
+    'resta restam esta estao ta tao meu minha nosso nossa eu me voce pepe oi ola favor produto '
+    'estoque mercado unidade preciso quero saber ver'
+))
+
+
+def combina(palavra, conhecida):
+    if conhecida.endswith('*'):
+        return palavra.startswith(conhecida[:-1])
+    return [palavra] == palavras_de(conhecida)
+
+
+def achar_pergunta(papel, palavras):
+    """A pergunta do papel com mais palavras em comum. No empate, a primeira da lista."""
+    def pontos(pergunta):
+        return sum(any(combina(p, c) for c in pergunta.get('palavras', [])) for p in set(palavras))
+
+    melhor = max(perguntas_para(papel), key=pontos, default=None)
+    return melhor if melhor and pontos(melhor) else None
+
+
+def achar_produtos(mercado, palavras):
+    """Produtos do mercado que têm no nome (ou no código) tudo o que a pessoa procurou."""
+    busca = [p for p in palavras if p not in COMUNS]
+    # 'qual a validade do leite': na segunda tentativa, 'validade' sai da busca
+    conhecidas = [c for pergunta in PERGUNTAS for c in pergunta.get('palavras', [])]
+    so_nomes = [p for p in busca if not any(combina(p, c) for c in conhecidas)]
+
+    produtos = [
+        (produto, palavras_de(f'{produto.nome} {produto.codigo}'))
+        for produto in Produto.objects.filter(mercado=mercado).prefetch_related('lotes').order_by('nome')
+    ]
+
+    def igual(procurada, nome):
+        return procurada == nome
+
+    def comeco(procurada, nome):  # 'refri' acha refrigerante, mas 'sal' não acha salsicha
+        return procurada == nome or (len(procurada) > 3 and nome.startswith(procurada))
+
+    for termos in (busca, so_nomes):
+        for compara in (igual, comeco):
+            achados = [
+                produto for produto, nomes in produtos
+                if termos and all(any(compara(t, n) for n in nomes) for t in termos)
+            ]
+            if achados:
+                return achados
+    return []
+
+
+def resumo_do_produto(produto):
+    """Devolve (fala, item). Lote vencido ou avariado não conta como disponível."""
+    lotes = list(produto.lotes.all())
+    ruins = sum(l.quantidade for l in lotes if l.situacao == 'critico')
+    bons = sum(l.quantidade for l in lotes) - ruins
+    unidade = produto.unidade or 'un.'
+    vencidas = 'vencida ou avariada' if ruins == 1 else 'vencidas ou avariadas'
+
+    if not lotes:
+        fala = f'{produto.nome} está cadastrado, mas não tem nenhum lote.'
+        detalhe = 'Nenhum lote'
+    elif bons:
+        fala = f'Tem {bons} {unidade} de {produto.nome} para vender.'
+        detalhe = f'{bons} {unidade} para vender'
+        if ruins:
+            outras = 'Outra 1 está' if ruins == 1 else f'Outras {ruins} estão'
+            fala += f' {outras} {vencidas}: não venda nem doe.'
+            detalhe += f' · {ruins} {vencidas}'
+    else:
+        fala = f'Não tem {produto.nome} para vender.'
+        detalhe = 'Nada para vender'
+        if ruins:
+            restam = f'A 1 {unidade} que resta está' if ruins == 1 else f'As {ruins} {unidade} que restam estão'
+            fala += f' {restam} {vencidas}.'
+            detalhe += f' · {ruins} {vencidas}'
+
+    tom = 'critico' if ruins else '' if bons else 'atencao'
+    return fala, item(produto.nome, detalhe, 'icon-box', tom, reverse('detalhe_produto', args=[produto.id]))
+
+
+def falar_dos_produtos(produtos):
+    if len(produtos) == 1:
+        fala, linha = resumo_do_produto(produtos[0])
+        return {'resposta': fala, 'itens': [linha]}
+
+    fala = f'Achei {len(produtos)} produtos com esse nome.'
+    if len(produtos) > MAXIMO_DE_PRODUTOS:
+        fala += f' Estes são os {MAXIMO_DE_PRODUTOS} primeiros.'
+    return {'resposta': fala, 'itens': [resumo_do_produto(p)[1] for p in produtos[:MAXIMO_DE_PRODUTOS]]}
+
+
+def responder_frase(user, frase):
+    """Devolve (resposta, pergunta). A pergunta traz o botão de link, se houver."""
+    palavras = palavras_de(frase[:LIMITE_DA_FRASE])
+    pergunta = achar_pergunta(papel_de(user), palavras)
+    e_duvida = (' '.join(palavras) + ' ').startswith(COMECO_DE_DUVIDA)
+
+    if not (e_duvida and pergunta):
+        produtos = achar_produtos(mercado_do_usuario(user), palavras)
+        if produtos:
+            return falar_dos_produtos(produtos), None
+
+    if pergunta is None:
+        outra = next(p for p in PERGUNTAS if p['id'] == 'outra')
+        return {'resposta': NAO_ENTENDI, 'itens': []}, outra
+    if 'funcao' in pergunta:
+        return pergunta['funcao'](user), pergunta
+    return {'resposta': pergunta['resposta'], 'itens': []}, pergunta
