@@ -101,6 +101,21 @@
     background: var(--cor-primaria-hover);
 }
 
+/* celular: o código encolhe para caber com os dois botões */
+@media (max-width: 480px) {
+    .equipe__codigo-caixa {
+        gap: var(--espaco-1);
+        padding-left: var(--espaco-3);
+    }
+
+    .equipe__codigo {
+        font-size: 22px;
+        letter-spacing: 1px;
+    }
+
+    .equipe__codigo-copiar { padding: 0 var(--espaco-2); }
+}
+
 /* ------------------------------------------------------------------
  * Colunas por funcionário
  * ---------------------------------------------------------------- */
