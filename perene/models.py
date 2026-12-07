@@ -22,11 +22,23 @@ class Mercado(models.Model):
 
     def __str__(self):
         return self.nome
+        
 class Perfil(models.Model):
     PAPEL_CHOICES = [
         ('gestor', 'Gestor'),
         ('funcionario', 'Funcionário'),
     ]
+
+    @property
+    def nome(self):
+        return self.usuario.first_name or self.usuario.username
+
+    @property
+    def iniciais(self):
+        partes = self.nome.split()
+        if len(partes) > 1:
+            return (partes[0][0] + partes[-1][0]).upper()
+        return self.nome[:2].upper()
 
     usuario = models.OneToOneField( 
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='perfil'

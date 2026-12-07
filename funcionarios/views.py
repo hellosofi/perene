@@ -5,12 +5,13 @@ from django.db.models import Q, Count
 from perene.decorators import gestor_required
 from perene.utils import mercado_do_usuario
 from .forms import TarefaForm
-from .models import Funcionario, Tarefa
+from perene.models import Perfil
+from .models import Tarefa
 
 
 def contexto_equipe(mercado):
-    funcionarios_do_mercado = Funcionario.objects.filter(mercado=mercado)       # 9.4
-    tarefas_do_mercado = Tarefa.objects.filter(mercado=mercado)                 # 9.4
+    funcionarios_do_mercado = Perfil.objects.filter(mercado=mercado, papel='funcionario').select_related('usuario')
+    tarefas_do_mercado = Tarefa.objects.filter(mercado=mercado)                 
 
     funcionarios = funcionarios_do_mercado.annotate(
         total_tarefas=Count('tarefas'),
@@ -44,7 +45,7 @@ def nova_tarefa(request):
     mercado = mercado_do_usuario(request.user)
     form = TarefaForm(request.POST or None)
     # só dá para escolher como responsável alguém do mesmo mercado
-    form.fields['responsavel'].queryset = Funcionario.objects.filter(mercado=mercado)
+    form.fields['responsavel'].queryset = Perfil.objects.filter(mercado=mercado, papel='funcionario').select_related('usuario')
 
     if form.is_valid():
         tarefa = form.save(commit=False)

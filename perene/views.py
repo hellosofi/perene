@@ -250,7 +250,7 @@ def visao_geral(request):
     registrados_mes = [l for l in lotes
                        if l.criado_em.year == agora.year and l.criado_em.month == agora.month]
 
-    tarefas = list(Tarefa.objects.select_related('responsavel').order_by('horario'))
+    tarefas = list(Tarefa.objects.select_related('responsavel__usuario').order_by('horario'))
     pendentes = [t for t in tarefas if not t.concluida]
     # sem campo de data, "atrasada" = horário de hoje já passou e não foi feita
     atrasadas = [t for t in pendentes if t.horario and t.horario < agora.time()]

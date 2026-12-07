@@ -66,7 +66,7 @@
                 <span class="casca__avatar" aria-hidden="true">{{ f.iniciais }}</span>
                 <span>
                     <h2 class="coluna-pessoa__nome">{{ f.nome }}</h2>
-                    <span class="coluna-pessoa__cargo">{{ f.cargo }}{% if f.status %} · {{ f.status }}{% endif %}</span>
+                    <span class="coluna-pessoa__cargo">{{ f.get_papel_display }}</span>
                 </span>
             </header>
 

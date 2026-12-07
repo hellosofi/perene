@@ -12,7 +12,7 @@ from perene.fabricas import (
     BaseTeste, criar_funcionario, criar_gestor, criar_membro, criar_mercado, criar_tarefa,
 )
 
-from .models import Funcionario, Tarefa
+from perene.models import Perfil
 
 
 
@@ -21,13 +21,13 @@ from .models import Funcionario, Tarefa
 
 class FuncionarioModelTests(BaseTeste):
     def test_str_e_o_nome(self):
-        self.assertEqual(str(criar_membro(None, nome='Ana Souza')), 'Ana Souza')
+        self.assertEqual(criar_membro(nome='Ana Souza').nome, 'Ana Souza')
 
     def test_apagar_o_mercado_apaga_a_equipe(self):
         mercado = criar_mercado()
         criar_membro(mercado)
         mercado.delete()
-        self.assertEqual(Funcionario.objects.count(), 0)
+        self.assertEqual(Perfil.objects.count(), 0)
 
 
 class TarefaModelTests(BaseTeste):
