@@ -30,11 +30,7 @@
 
         <div class="formulario__campos">
             {% for campo in form %}
-            <div class="campo{% if campo.errors %} campo--erro{% endif %}">
-                <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-                {{ campo }}
-                {% for erro in campo.errors %}<p class="campo__erro">{{ erro }}</p>{% endfor %}
-            </div>
+            {% include "campo.html" %}
             {% endfor %}
         </div>
 

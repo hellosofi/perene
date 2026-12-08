@@ -37,12 +37,7 @@
         <div class="formulario__campos">
             {% for campo in form %}
             {% if campo.name != 'avariado' %}
-            <div class="campo{% if campo.errors %} campo--erro{% endif %}{% if campo.name == 'local' or campo.name == 'observacao' %} formulario__campo--largo{% endif %}">
-                <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-                {{ campo }}
-                {% if campo.help_text %}<p class="campo__ajuda">{{ campo.help_text }}</p>{% endif %}
-                {% for erro in campo.errors %}<p class="campo__erro">{{ erro }}</p>{% endfor %}
-            </div>
+            {% include "campo.html" with largos="local observacao" %}
             {% endif %}
             {% endfor %}
         </div>
