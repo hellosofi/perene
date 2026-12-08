@@ -225,3 +225,34 @@ class MinhasTarefasTests(BaseTeste):
     def test_visitante_nao_entra(self):
         self.client.logout()
         self.assertEqual(self.client.get(self.url).status_code, 302)
+
+
+class MudarTurnoTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.ana = criar_membro(self.mercado)
+        self.client.force_login(criar_gestor(self.mercado))
+
+    def mudar(self, perfil, turno):
+        resposta = self.client.post(reverse('mudar_turno', args=[perfil.pk]), {'turno': turno})
+        perfil.refresh_from_db()
+        return resposta
+
+    def test_gestor_escolhe_e_tira_o_turno(self):
+        self.assertRedirects(self.mudar(self.ana, 'tarde'), reverse('funcionarios'))
+        self.assertEqual(self.ana.turno, 'tarde')
+        self.mudar(self.ana, '')
+        self.assertEqual(self.ana.turno, '')
+
+    def test_turno_invalido_e_ignorado(self):
+        self.mudar(self.ana, 'madrugada')
+        self.assertEqual(self.ana.turno, '')
+
+    def test_nao_muda_pessoa_de_outro_mercado(self):
+        alheio = criar_membro(criar_mercado('Outro'), nome='Bia')
+        self.assertEqual(self.mudar(alheio, 'tarde').status_code, 404)
+
+    def test_funcionario_nao_muda_o_turno(self):
+        self.client.force_login(self.ana.usuario)
+        self.mudar(self.ana, 'tarde')
+        self.assertEqual(self.ana.turno, '')

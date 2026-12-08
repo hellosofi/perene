@@ -79,6 +79,16 @@
                 </span>
             </header>
 
+            <form method="post" action="{% url 'mudar_turno' f.id %}">
+                {% csrf_token %}
+                <select name="turno" class="coluna-pessoa__turno" aria-label="Turno de {{ f.nome }}" onchange="this.form.submit()">
+                    <option value="">Sem turno</option>
+                    {% for valor, rotulo in turnos %}
+                    <option value="{{ valor }}"{% if f.turno == valor %} selected{% endif %}>{{ rotulo }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+
             <div class="coluna-pessoa__contagem">
                 <span>Tarefas feitas</span>
                 <strong>{{ f.tarefas_concluidas }} de {{ f.total_tarefas }}</strong>

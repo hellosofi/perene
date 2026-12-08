@@ -136,25 +136,17 @@ class CadastroGestor(AuthView):
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
 from django.views.decorators.http import require_POST
 
 from .decorators import eh_gestor, gestor_required, mercado_required
 from .models import Notificacao
-from .utils import mercado_do_usuario
+from .utils import mercado_do_usuario, notificacoes_visiveis
 
 GRUPOS_NOTIFICACAO = [
     ('estoque', 'Estoque', 'icon-box'),
     ('equipe', 'Equipe', 'icon-users'),
     ('comunicado', 'Comunicados', 'icon-bell'),
 ]
-
-
-def notificacoes_visiveis(user):
-    """As do mercado do usuário: para todos (sem destinatário) ou só para ele."""
-    return Notificacao.objects.filter(mercado=mercado_do_usuario(user)).filter(
-        Q(destinatario__isnull=True) | Q(destinatario=user)
-    )
 
 
 @mercado_required
@@ -210,7 +202,8 @@ def enviar_comunicado(request):
             autor=request.user,
             mercado=mercado_do_usuario(request.user),
         )
-        messages.success(request, 'Comunicado enviado para a equipe.')
+        para_quem = dict(Notificacao.PUBLICO_CHOICES)[publico]
+        messages.success(request, f'Comunicado enviado. Para: {para_quem.lower()}.')
     return redirect('notificacoes')
 
 

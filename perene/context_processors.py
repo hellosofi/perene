@@ -1,9 +1,7 @@
-from django.db.models import Q
 from django.urls import reverse
 
 from . import pepe as falas
-from .models import Notificacao
-from .utils import em_demo, mercado_do_usuario                                   # 9.4
+from .utils import em_demo, notificacoes_visiveis
 
 
 def notificacoes(request):
@@ -11,12 +9,7 @@ def notificacoes(request):
     if not request.user.is_authenticated:
         return {}
 
-    mercado = mercado_do_usuario(request.user)                          # 9.4
-
-    # do mercado do usuário e, dentro dele, para todos ou só para este usuário
-    visiveis = Notificacao.objects.filter(mercado=mercado).filter(      # 9.4
-        Q(destinatario__isnull=True) | Q(destinatario=request.user)
-    )
+    visiveis = notificacoes_visiveis(request.user)
 
     return {
         'notificacoes': visiveis[:10],

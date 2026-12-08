@@ -6,7 +6,7 @@ from django.views.decorators.http import require_POST
 from perene.decorators import funcionario_required, gestor_required
 from perene.utils import mercado_do_usuario
 from .forms import TarefaForm
-from perene.models import Perfil
+from perene.models import Perfil, TURNO_CHOICES
 from .models import Tarefa
 
 
@@ -31,6 +31,7 @@ def contexto_equipe(mercado):
         'total_funcionarios': funcionarios_do_mercado.count(),
         'tarefas': tarefas_do_mercado.select_related('responsavel'),
         'sem_responsavel': tarefas_do_mercado.filter(responsavel__isnull=True),
+        'turnos': TURNO_CHOICES,
         'pagina_atual': 'equipe',
     }
 
@@ -58,6 +59,21 @@ def nova_tarefa(request):
     contexto = contexto_equipe(mercado)
     contexto['form_tarefa'] = form
     return render(request, 'funcionarios/equipe.html', contexto)
+
+
+@gestor_required
+@require_POST
+def mudar_turno(request, perfil_id):
+    perfil = get_object_or_404(
+        Perfil, pk=perfil_id, mercado=mercado_do_usuario(request.user), papel='funcionario',
+    )
+    turno = request.POST.get('turno', '')
+    # vazio tira a pessoa do turno
+    if turno == '' or turno in dict(TURNO_CHOICES):
+        perfil.turno = turno
+        perfil.save()
+        messages.success(request, f'Turno de {perfil.nome} atualizado.')
+    return redirect('funcionarios')
 
 
 @funcionario_required

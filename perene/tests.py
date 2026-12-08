@@ -852,6 +852,47 @@ class NotificacoesPorMercadoTests(BaseTeste):
         self.assertEqual(resposta.context['notificacoes_novas'], 0)
 
 
+class ComunicadoPorTurnoTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.gestor = criar_gestor(self.mercado)
+        self.ana = criar_funcionario(self.mercado, email='ana@x.com')
+        self.ana.perfil.turno = 'manha'
+        self.ana.perfil.save()
+
+    def enviar(self, publico, mensagem='Reunião'):
+        self.client.force_login(self.gestor)
+        return self.client.post(
+            reverse('enviar_comunicado'), {'mensagem': mensagem, 'publico': publico}, follow=True)
+
+    # quantos comunicados a pessoa vê no sininho e na tela
+    def recebidos(self, usuario):
+        self.client.force_login(usuario)
+        contexto = self.client.get(reverse('notificacoes')).context
+        self.assertEqual(contexto['notificacoes_novas'], contexto['novas'])
+        return contexto['novas']
+
+    def test_funcionario_recebe_o_do_turno_dele_e_o_de_todos(self):
+        for publico in ('todos', 'manha', 'tarde', 'noite'):
+            self.enviar(publico)
+        self.assertEqual(self.recebidos(self.ana), 2)
+
+    def test_gestor_e_quem_esta_sem_turno_recebem_todos(self):
+        sem_turno = criar_funcionario(self.mercado, email='caio@x.com')
+        for publico in ('todos', 'manha', 'tarde', 'noite'):
+            self.enviar(publico)
+        self.assertEqual(self.recebidos(self.gestor), 4)
+        self.assertEqual(self.recebidos(sem_turno), 4)
+
+    def test_mostra_para_quem_foi(self):
+        self.assertContains(self.enviar('manha'), 'Para: turno da manhã.')
+
+    def test_turno_invalido_vai_para_todos_e_vazio_nao_envia(self):
+        self.enviar('madrugada')
+        self.enviar('todos', mensagem='  ')
+        self.assertEqual(Notificacao.objects.get().publico, 'todos')
+
+
 class ListaDoPepeTests(BaseTeste):
     """Confere os blocos de perene/pepe.py quando alguém cria uma pergunta nova."""
 

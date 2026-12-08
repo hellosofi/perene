@@ -9,7 +9,7 @@ class MercadoAdmin(admin.ModelAdmin):
 
 @admin.register(Perfil)
 class PerfilAdmin(admin.ModelAdmin):
-    list_display = ('usuario', 'mercado', 'papel')
+    list_display = ('usuario', 'mercado', 'papel', 'turno')
     list_filter = ('papel', 'mercado')
 
 @admin.register(Notificacao)

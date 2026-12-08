@@ -48,12 +48,12 @@ def validade_em(dias):
     return timezone.localdate() + timedelta(days=dias)
 
 
-def criar_pessoa(mercado, nome, papel):
+def criar_pessoa(mercado, nome, papel, turno=''):
     """Conta sem senha e sem acesso ao admin, diferente do gestor de verdade."""
     usuario = get_user_model().objects.create_user(
         username=f'demo-{secrets.token_hex(8)}', first_name=nome,
     )
-    return Perfil.objects.create(usuario=usuario, mercado=mercado, papel=papel)
+    return Perfil.objects.create(usuario=usuario, mercado=mercado, papel=papel, turno=turno)
 
 
 @transaction.atomic
@@ -63,8 +63,8 @@ def criar_demo():
 
     mercado = Mercado.objects.create(nome=NOME, cidade='Recife', demo=True)
     gestor = criar_pessoa(mercado, 'Visitante', 'gestor')
-    ana = criar_pessoa(mercado, 'Ana Souza', 'funcionario')
-    caio = criar_pessoa(mercado, 'Caio Lima', 'funcionario')
+    ana = criar_pessoa(mercado, 'Ana Souza', 'funcionario', 'manha')
+    caio = criar_pessoa(mercado, 'Caio Lima', 'funcionario', 'tarde')
 
     for nome, (categoria, unidade, minimo, lotes) in PRODUTOS.items():
         produto = Produto.objects.create(
