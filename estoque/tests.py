@@ -313,7 +313,7 @@ class ListaProdutosViewTests(BaseTeste):
 
     def test_estoque_vazio_mostra_zeros(self):
         contexto = self.client.get(self.url).context
-        self.assertEqual((contexto['total'], contexto['atencao'], contexto['pct_saudavel']), (0, 0, 0))
+        self.assertEqual((contexto['total'], contexto['atencao']), (0, 0))
 
     def test_contadores_com_um_produto_saudavel_e_um_critico(self):
         saudavel = criar_produto(self.mercado, nome='Arroz')
@@ -321,7 +321,7 @@ class ListaProdutosViewTests(BaseTeste):
         vencido = criar_produto(self.mercado, nome='Leite')
         criar_lote(vencido, validade=dias_a_partir_de_hoje(-2))
         contexto = self.client.get(self.url).context
-        self.assertEqual((contexto['total'], contexto['atencao'], contexto['pct_saudavel']), (2, 1, 50.0))
+        self.assertEqual((contexto['total'], contexto['atencao']), (2, 1))
 
     def test_lotes_sao_agrupados_por_situacao(self):
         produto = criar_produto(self.mercado)

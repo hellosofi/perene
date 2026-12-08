@@ -16,95 +16,89 @@ from perene.decorators import mercado_required
 from perene.pepe.falas import CHEGADA
 from perene.utils import em_demo, mercado_do_usuario
 
-def contexto_lista(request):
-    query = request.GET.get('q', '')
-    categoria = request.GET.get('categoria', '')
-    produto_id = request.GET.get('produto', '')
-    status_filtro = request.GET.get('status', '')
-    visao = request.GET.get('visao', 'quadro')
 
-    mercado = mercado_do_usuario(request.user)                          # 9.4
-    produtos_do_mercado = Produto.objects.filter(mercado=mercado)       # 9.4
+# colunas do quadro, da mais urgente para a menos urgente
+COLUNAS = [
+    ('critico', 'Crítico', 'Vencidos ou avariados'),
+    ('atencao', 'Atenção', 'Vencem logo ou estoque baixo'),
+    ('ok', 'Tudo certo', 'Dentro da validade'),
+]
 
+
+# lotes do mercado que combinam com a busca e os filtros
+def filtrar_lotes(mercado, busca, categoria, produto_id):
     lotes = (
         Lote.objects
-        .filter(produto__mercado=mercado)                               # 9.4
+        .filter(produto__mercado=mercado)
         .prefetch_related('produto__lotes')  # a situação do lote olha os outros lotes do produto
         .order_by(F('validade').asc(nulls_last=True))
     )
-
-    if query:
+    if busca:
         lotes = lotes.filter(
-            Q(produto__nome__icontains=query) |
-            Q(produto__codigo__icontains=query) |
-            Q(produto__categoria__icontains=query) |
-            Q(local__icontains=query)
+            Q(produto__nome__icontains=busca) |
+            Q(produto__codigo__icontains=busca) |
+            Q(produto__categoria__icontains=busca) |
+            Q(local__icontains=busca)
         )
-
     if categoria:
         lotes = lotes.filter(produto__categoria=categoria)
-
     if produto_id.isdigit():
         lotes = lotes.filter(produto_id=produto_id)
+    return list(lotes)
 
-    produtos = list(produtos_do_mercado.prefetch_related('lotes'))     # 9.4
-    total = len(produtos)
-    atencao = len([p for p in produtos if p.situacao in ('atencao', 'critico')])
-    saudaveis = len([p for p in produtos if p.situacao == 'ok'])
-    pct_saudavel = round(saudaveis / total * 100, 1) if total > 0 else 0
 
-    categorias = (
-        produtos_do_mercado                                             # 9.4
-        .exclude(categoria='')
-        .values_list('categoria', flat=True)
-        .distinct()
-        .order_by('categoria')
-    )
+# quantos lotes há em cada situação
+def contar_situacoes(lotes):
+    contagens = {'todos': len(lotes), 'ok': 0, 'atencao': 0, 'critico': 0}
+    for lote in lotes:
+        contagens[lote.situacao] += 1
+    return contagens
 
-    produtos_filtro = produtos_do_mercado.order_by('nome')             # 9.4
-    produto_selecionado = (
-        produtos_do_mercado.filter(pk=produto_id).first()              # 9.4
-        if produto_id.isdigit() else None
-    )
 
-    lista = list(lotes)
-
-    # quantos lotes há em cada situação (antes do filtro de situação)
-    contagens = {'todos': len(lista), 'ok': 0, 'atencao': 0, 'critico': 0}
-    for l in lista:
-        contagens[l.situacao] += 1
-
-    if status_filtro:
-        lista = [l for l in lista if l.situacao == status_filtro]
-
-    # colunas do quadro, da mais urgente para a menos urgente
-    grupos = [
-        {'chave': 'critico', 'titulo': 'Crítico', 'descricao': 'Vencidos ou avariados',
-         'items': [l for l in lista if l.situacao == 'critico']},
-        {'chave': 'atencao', 'titulo': 'Atenção', 'descricao': 'Vencem logo ou estoque baixo',
-         'items': [l for l in lista if l.situacao == 'atencao']},
-        {'chave': 'ok', 'titulo': 'Tudo certo', 'descricao': 'Dentro da validade',
-         'items': [l for l in lista if l.situacao == 'ok']},
+# põe cada lote na coluna da situação dele
+def montar_quadro(lotes):
+    return [
+        {'chave': chave, 'titulo': titulo, 'descricao': descricao,
+         'items': [lote for lote in lotes if lote.situacao == chave]}
+        for chave, titulo, descricao in COLUNAS
     ]
 
+
+# tudo o que a tela de estoque mostra
+def contexto_lista(request):
+    busca = request.GET.get('q', '')
+    categoria = request.GET.get('categoria', '')
+    produto_id = request.GET.get('produto', '')
+    status = request.GET.get('status', '')
+
+    mercado = mercado_do_usuario(request.user)
+    produtos = Produto.objects.filter(mercado=mercado)
+    situacoes = [p.situacao for p in produtos.prefetch_related('lotes')]
+
+    lotes = filtrar_lotes(mercado, busca, categoria, produto_id)
+    contagens = contar_situacoes(lotes)  # antes do filtro de situação
+    if status:
+        lotes = [lote for lote in lotes if lote.situacao == status]
+
     return {
-        'lotes': lista,
-        'grupos': grupos,
+        'lotes': lotes,
+        'grupos': montar_quadro(lotes),
         'contagens': contagens,
-        'total': total,
-        'atencao': atencao,
-        'pct_saudavel': pct_saudavel,
-        'query': query,
+        'total': len(situacoes),
+        'atencao': situacoes.count('atencao') + situacoes.count('critico'),
+        # o que a pessoa escolheu nos filtros
+        'query': busca,
         'categoria_atual': categoria,
-        'status_atual': status_filtro,
-        'visao': visao,
-        'categorias': categorias,
-        'pagina_atual': 'inventario',
-        'produtos_filtro': produtos_filtro,
+        'status_atual': status,
+        'visao': request.GET.get('visao', 'quadro'),
         'produto_atual': produto_id,
-        'produto_selecionado': produto_selecionado,
+        'produto_selecionado': produtos.filter(pk=produto_id).first() if produto_id.isdigit() else None,
+        # opções dos filtros
+        'categorias': produtos.exclude(categoria='').values_list('categoria', flat=True).distinct().order_by('categoria'),
+        'produtos_filtro': produtos.order_by('nome'),
+        'pagina_atual': 'inventario',
     }
-    
+
 
 @mercado_required  # requer login e mercado
 def lista_produtos(request):
