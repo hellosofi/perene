@@ -3,9 +3,6 @@ from django.db import models
 from django.conf import settings 
 import secrets
 
-from estoque.models import Produto, Lote
-from funcionarios.models import Tarefa
-
 # Create your models here.
 
 # 
@@ -104,15 +101,15 @@ class Notificacao(models.Model):
 
     # origem
     produto = models.ForeignKey(
-        Produto, null=True, blank=True, on_delete=models.CASCADE, related_name='notificacoes'
+        'estoque.Produto', null=True, blank=True, on_delete=models.CASCADE, related_name='notificacoes'
     )
 
     lote = models.ForeignKey(
-        Lote, null=True, blank=True, on_delete=models.CASCADE, related_name='notificacoes'
+        'estoque.Lote', null=True, blank=True, on_delete=models.CASCADE, related_name='notificacoes'
     )    
 
     tarefa = models.ForeignKey(
-        Tarefa, null=True, blank=True, on_delete=models.CASCADE, related_name='notificacoes'
+        'funcionarios.Tarefa', null=True, blank=True, on_delete=models.CASCADE, related_name='notificacoes'
     )
 
     # enviado para:
