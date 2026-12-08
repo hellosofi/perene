@@ -18,4 +18,5 @@ Mudanças e correções planejadas para o Perene.
 - [ ] Montar lógica para alimentos perecíveis
 - [ ] Repensar separação de lotes avariados
 - [ ] Adicionar opções do que fazer com o lote avariado
+- [ ] Trocar falas do pepe
 
