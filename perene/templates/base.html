@@ -81,7 +81,9 @@
 
         <div class="casca__rodape">
             {% if user.perfil.papel == 'gestor' and not user.perfil.mercado.demo %}
-            <a href="{% url 'admin:index' %}" class="menu-lateral__item">
+            <a href="{% url 'configuracoes' %}"
+               class="menu-lateral__item{% if pagina_atual == 'configuracoes' %} menu-lateral__item--ativo{% endif %}"
+               {% if pagina_atual == 'configuracoes' %}aria-current="page"{% endif %}>
                 <svg width="19" height="19" aria-hidden="true"><use href="#icon-settings"/></svg>
                 Configurações
             </a>
@@ -113,7 +115,11 @@
 
             <div class="casca__acoes">
                 {% include "notificacao.html" %}
+                {% if user.perfil.papel == 'gestor' and not user.perfil.mercado.demo %}
+                <a href="{% url 'configuracoes' %}" class="casca__avatar" title="Configurações" aria-label="Configurações">{{ user.first_name|default:user.username|slice:":2"|upper }}</a>
+                {% else %}
                 <span class="casca__avatar" title="{{ user.first_name|default:user.username }}">{{ user.first_name|default:user.username|slice:":2"|upper }}</span>
+                {% endif %}
             </div>
         </header>
 

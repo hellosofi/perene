@@ -97,6 +97,15 @@ class LoginGestorForm(_ComRequest, forms.Form):
         return dados
 
 
+# configurações
+
+class MercadoForm(forms.ModelForm):
+    class Meta:
+        model = Mercado
+        fields = ['nome', 'cidade']
+        labels = {'nome': 'Nome do mercado', 'cidade': 'Cidade (opcional)'}
+
+
 # cadastro
 
 class _CadastroBase(_ComRequest, forms.Form):

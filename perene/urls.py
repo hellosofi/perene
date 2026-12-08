@@ -12,6 +12,7 @@ urlpatterns = [
     path("descubra/lote/", views.chegada_lote, name="chegada_lote"),
     path("descubra/papel/", views.trocar_papel, name="trocar_papel"),
     path("visao-geral/", views.visao_geral, name="visao_geral"),
+    path("configuracoes/", views.configuracoes, name="configuracoes"),
     path("notificacoes/", views.notificacoes, name="notificacoes"),
     path("notificacoes/lidas/", views.marcar_notificacoes_lidas, name="marcar_notificacoes_lidas"),
     path("pepe/digitado/", views.pepe_digitado, name="pepe_digitado"),

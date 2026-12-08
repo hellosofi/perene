@@ -673,6 +673,37 @@ class ProtecaoDeAcessoTests(BaseTeste):
         self.assertNotContains(self.client.get(reverse('lista_produtos')), reverse('funcionarios'))
 
 
+class ConfiguracoesTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado('Mercado Sol')
+        self.url = reverse('configuracoes')
+        self.client.force_login(criar_gestor(self.mercado))
+
+    def test_menu_leva_para_configuracoes_e_nao_para_o_admin(self):
+        resposta = self.client.get(reverse('visao_geral'))
+        self.assertContains(resposta, f'href="{self.url}"')
+        self.assertNotContains(resposta, f'href="{reverse("admin:index")}"')
+
+    def test_gestor_muda_so_o_proprio_mercado(self):
+        outro = criar_mercado('Outro')
+        codigo = self.mercado.codigo_convite
+        self.assertRedirects(self.client.post(self.url, {'nome': 'Mercado Lua', 'cidade': 'Olinda'}), self.url)
+        self.mercado.refresh_from_db()
+        outro.refresh_from_db()
+        self.assertEqual((self.mercado.nome, self.mercado.cidade), ('Mercado Lua', 'Olinda'))
+        self.assertEqual((self.mercado.codigo_convite, outro.nome), (codigo, 'Outro'))
+
+    def test_nome_vazio_nao_salva(self):
+        self.assertTrue(self.client.post(self.url, {'nome': ' ', 'cidade': ''}).context['form'].errors)
+        self.mercado.refresh_from_db()
+        self.assertEqual(self.mercado.nome, 'Mercado Sol')
+
+    def test_funcionario_nao_entra_nem_ve_o_link(self):
+        self.client.force_login(criar_funcionario(self.mercado))
+        self.assertRedirects(self.client.get(self.url), reverse('lista_produtos'))
+        self.assertNotContains(self.client.get(reverse('lista_produtos')), self.url)
+
+
 class ContaSemMercadoTests(BaseTeste):
     TELAS = ['visao_geral', 'lista_produtos', 'adicionar_produto', 'notificacoes', 'funcionarios', 'minhas_tarefas']
 

@@ -12,7 +12,7 @@ from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin
 from .forms import (
     LoginFuncionarioForm, CadastroFuncionarioForm,
-    LoginGestorForm, CadastroGestorForm,
+    LoginGestorForm, CadastroGestorForm, MercadoForm,
 )
         
 def index(request):
@@ -205,6 +205,20 @@ def enviar_comunicado(request):
         para_quem = dict(Notificacao.PUBLICO_CHOICES)[publico]
         messages.success(request, f'Comunicado enviado. Para: {para_quem.lower()}.')
     return redirect('notificacoes')
+
+
+# ---------------------------------------------------------------------------
+# Configurações do mercado
+# ---------------------------------------------------------------------------
+
+@gestor_required
+def configuracoes(request):
+    form = MercadoForm(request.POST or None, instance=mercado_do_usuario(request.user))
+    if form.is_valid():
+        form.save()
+        messages.success(request, 'Dados do mercado atualizados.')
+        return redirect('configuracoes')
+    return render(request, 'configuracoes.html', {'form': form, 'pagina_atual': 'configuracoes'})
 
 
 # ---------------------------------------------------------------------------
