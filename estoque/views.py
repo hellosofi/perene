@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from .models import Produto, Lote
+from perene.avisos import atualizar_avisos
 from perene.decorators import mercado_required
 from perene.pepe import CHEGADA
 from perene.utils import em_demo, mercado_do_usuario
@@ -125,6 +126,7 @@ def adicionar_produto(request):
         produto = form.save(commit=False)                        # 9.5 (era: form.save())
         produto.mercado = mercado_do_usuario(request.user)       # 9.5
         produto.save()                                           # 9.5
+        atualizar_avisos(produto.mercado)
         return redirect('lista_produtos')
 
     contexto = contexto_lista(request)
@@ -149,6 +151,7 @@ def adicionar_lote(request, produto_id):
         lote = form.save(commit=False)
         lote.produto = produto
         lote.save()
+        atualizar_avisos(produto.mercado)
         return redirect('lista_produtos')
     return render(request, 'estoque/adicionar_lote.html', {'form': form, 'produto': produto})
 
@@ -159,6 +162,7 @@ def editar_lote(request, lote_id):
     form = LoteForm(request.POST or None, instance=lote)
     if form.is_valid():
         form.save()
+        atualizar_avisos(lote.produto.mercado)
         messages.success(request, 'Lote atualizado.')
         return redirect('detalhe_produto', lote.produto_id)
     # mesma tela do registrar lote
@@ -171,7 +175,7 @@ def editar_lote(request, lote_id):
 @transaction.atomic  # salva a baixa e o desconto juntos
 def dar_baixa(request, lote_id):
     lote = get_object_or_404(
-        Lote.objects.select_for_update(),  # duas pessoas não descontam ao mesmo tempo
+        Lote.objects.select_for_update(no_key=True),  # duas pessoas não descontam ao mesmo tempo
         pk=lote_id, produto__mercado=mercado_do_usuario(request.user),
     )
 
@@ -192,6 +196,7 @@ def dar_baixa(request, lote_id):
         baixa.save()
         lote.quantidade -= baixa.quantidade
         lote.save()
+        atualizar_avisos(lote.produto.mercado)
         messages.success(request, 'Baixa registrada.')
         return redirect('detalhe_produto', lote.produto_id)
     return render(request, 'estoque/dar_baixa.html', {

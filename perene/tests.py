@@ -17,6 +17,7 @@ from django.utils.html import escape
 
 from estoque.models import Produto
 
+from .avisos import atualizar_avisos
 from .context_processors import notificacoes, url_do_link
 from .decorators import eh_gestor
 from .fabricas import (
@@ -699,6 +700,66 @@ class ContaSemMercadoTests(BaseTeste):
     def test_o_banco_recusa_produto_sem_mercado(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             Produto.objects.create(nome='Sem dono')
+
+
+class AvisosDeEstoqueTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.client.force_login(criar_gestor(self.mercado))
+        self.produto = criar_produto(self.mercado, 'Leite')
+
+    def tipos(self):
+        return sorted(self.mercado.notificacoes.values_list('tipo', flat=True))
+
+    def test_primeiro_acesso_do_dia_cria_os_avisos(self):
+        criar_lote(self.produto, validade=dias_a_partir_de_hoje(-1))
+        criar_lote(self.produto, validade=dias_a_partir_de_hoje(3))
+        criar_lote(self.produto, validade=dias_a_partir_de_hoje(90))
+        criar_lote(self.produto, avariado=True)
+        criar_produto(self.mercado, 'Arroz', estoque_minimo=5)
+        resposta = self.client.get(reverse('visao_geral'))
+        self.assertEqual(self.tipos(), ['damaged', 'expired', 'low_stock', 'use_soon'])
+        self.assertEqual(resposta.context['notificacoes_novas'], 4)
+
+    def test_nao_repete_e_continua_lido(self):
+        criar_lote(self.produto, avariado=True)
+        self.client.get(reverse('visao_geral'))
+        self.client.post(reverse('marcar_notificacoes_lidas'))
+        Mercado.objects.update(avisos_em=dias_a_partir_de_hoje(-1))
+        resposta = self.client.get(reverse('visao_geral'))
+        self.assertEqual(self.tipos(), ['damaged'])
+        self.assertEqual(resposta.context['notificacoes_novas'], 0)
+
+    def test_lote_que_venceu_de_um_dia_para_o_outro_troca_de_aviso(self):
+        lote = criar_lote(self.produto, validade=dias_a_partir_de_hoje(1))
+        atualizar_avisos(self.mercado)
+        self.assertEqual(self.tipos(), ['use_soon'])
+        lote.validade = dias_a_partir_de_hoje(-1)
+        lote.save()
+        atualizar_avisos(self.mercado)
+        self.assertEqual(self.tipos(), ['expired'])
+
+    def test_registrar_editar_e_dar_baixa_atualizam_na_hora(self):
+        self.client.get(reverse('visao_geral'))
+        dados = {'quantidade': 5, 'local': 'Balcão', 'avariado': 'on'}
+        self.client.post(reverse('adicionar_lote', args=[self.produto.pk]), dados)
+        self.assertEqual(self.tipos(), ['damaged'])
+
+        lote = self.produto.lotes.get()
+        self.client.post(reverse('editar_lote', args=[lote.pk]), {**dados, 'local': 'Câmara fria'})
+        self.assertIn('Câmara fria', self.mercado.notificacoes.get().mensagem)
+
+        self.client.post(reverse('dar_baixa', args=[lote.pk]), {'quantidade': 5, 'motivo': 'avariado'})
+        self.assertEqual(self.tipos(), [])
+
+    def test_nao_apaga_comunicado_nem_aviso_de_outro_mercado(self):
+        outro = criar_mercado('Outro')
+        criar_lote(criar_produto(outro), avariado=True)
+        atualizar_avisos(outro)
+        self.client.post(reverse('enviar_comunicado'), {'mensagem': 'Reunião'})
+        atualizar_avisos(self.mercado)
+        self.assertEqual(self.tipos(), ['comunicado'])
+        self.assertEqual(outro.notificacoes.count(), 1)
 
 
 class LinkParaEquipeTests(BaseTeste):

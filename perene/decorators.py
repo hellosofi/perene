@@ -4,7 +4,9 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect
+from django.utils import timezone
 
+from .avisos import atualizar_avisos
 from .utils import mercado_do_usuario
 
 
@@ -19,12 +21,16 @@ def mercado_required(view):
     @wraps(view)
     @login_required
     def protegida(request, *args, **kwargs):
-        if mercado_do_usuario(request.user) is None:
+        mercado = mercado_do_usuario(request.user)
+        if mercado is None:
             if request.user.is_staff:
                 messages.error(request, 'Sua conta não tem mercado. Para usar o app, ela precisa de um Perfil.')
                 return redirect('admin:index')
             logout(request)
             return redirect('index')
+        # o primeiro acesso do dia confere o que venceu
+        if mercado.avisos_em != timezone.localdate():
+            atualizar_avisos(mercado)
         return view(request, *args, **kwargs)
     return protegida
 

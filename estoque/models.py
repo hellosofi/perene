@@ -89,17 +89,16 @@ class Lote(models.Model):
         return not self.avariado and not vencido
 
     @property
-    def situacao(self):
-        hoje = timezone.localdate()
-        produto = self.produto
+    def vence_logo(self):
+        limite = timezone.localdate() + timedelta(days=self.produto.dias_alerta)
+        return self.pode_vender and self.validade is not None and self.validade <= limite
 
+    @property
+    def situacao(self):
         if not self.pode_vender:
             return 'critico'
 
-        if self.validade and self.validade <= hoje + timedelta(days=produto.dias_alerta):
-            return 'atencao'
-
-        if produto.abaixo_do_minimo:
+        if self.vence_logo or self.produto.abaixo_do_minimo:
             return 'atencao'
 
         return 'ok'

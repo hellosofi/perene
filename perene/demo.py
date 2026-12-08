@@ -13,6 +13,7 @@ from django.utils import timezone
 from estoque.models import Lote, Produto
 from funcionarios.models import Tarefa
 
+from .avisos import atualizar_avisos
 from .models import Mercado, Notificacao, Perfil
 
 NOME = 'Mercadinho do Pepe'
@@ -65,12 +66,10 @@ def criar_demo():
     ana = criar_pessoa(mercado, 'Ana Souza', 'funcionario')
     caio = criar_pessoa(mercado, 'Caio Lima', 'funcionario')
 
-    produtos = {}
     for nome, (categoria, unidade, minimo, lotes) in PRODUTOS.items():
         produto = Produto.objects.create(
             mercado=mercado, nome=nome, categoria=categoria, unidade=unidade, estoque_minimo=minimo,
         )
-        produtos[nome] = produto
         for quantidade, dias, local in lotes:
             Lote.objects.create(
                 produto=produto, quantidade=quantidade, validade=validade_em(dias), local=local,
@@ -87,10 +86,7 @@ def criar_demo():
             horario=horario, concluida=concluida,
         )
 
-    Notificacao.objects.create(
-        mercado=mercado, tipo='low_stock', produto=produtos['Arroz branco 5 kg'],
-        titulo='Arroz branco 5 kg está acabando', mensagem='Restam 6 un. O mínimo é 15.',
-    )
+    atualizar_avisos(mercado)
     Notificacao.objects.create(
         mercado=mercado, tipo='comunicado', autor=gestor.usuario,
         titulo='Comunicado de Visitante', mensagem='Hoje chega mercadoria. Confiram a validade de tudo!',
@@ -123,7 +119,9 @@ def registrar_chegada(mercado, chave):
     modelo = MODELOS[chave]
     # a pessoa pode ter criado outro produto com o mesmo nome: vale o primeiro
     produto = Produto.objects.filter(mercado=mercado, nome=modelo['produto']).order_by('pk').first()
-    return Lote.objects.create(
+    lote = Lote.objects.create(
         produto=produto, quantidade=modelo['quantidade'], validade=validade_em(modelo['dias']),
         local=modelo['local'], avariado=modelo['avariado'],
     )
+    atualizar_avisos(mercado)
+    return lote

@@ -17,6 +17,7 @@ class Mercado(models.Model):
     cidade = models.CharField(max_length=100, blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
     demo = models.BooleanField('mercado de teste', default=False, editable=False)  # ver demo.py
+    avisos_em = models.DateField(null=True, editable=False)  # último dia em que os avisos foram conferidos
     codigo_convite = models.CharField(
         max_length=8, unique=True, default=gerar_codigo_convite, editable=False
     )    
@@ -85,7 +86,7 @@ class Notificacao(models.Model):
     ]
 
     tipo = models.CharField(max_length=20, choices=TIPO_CHOICES)
-    titulo = models.CharField(max_length=120)
+    titulo = models.CharField(max_length=250)
     mensagem = models.TextField()
     criada_em = models.DateTimeField(auto_now_add=True)
     lida_por = models.ManyToManyField(
