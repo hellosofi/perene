@@ -1,6 +1,7 @@
 from django.urls import reverse
 
 from . import pepe as falas
+from .models import nome_de
 from .utils import em_demo, notificacoes_visiveis
 
 
@@ -47,7 +48,7 @@ def pepe(request):
     if request.user.is_authenticated:
         modelo = falas.ABERTURA_DEMO if papel_demo else falas.ABERTURA_LOGADO
         abertura = modelo.format(
-            nome=request.user.first_name or request.user.username,
+            nome=nome_de(request.user),  # admin pode não ter perfil
             fala=falas.fala_da_tela(tela, papel_demo=papel_demo),
         )
 

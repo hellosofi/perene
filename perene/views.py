@@ -192,10 +192,9 @@ def enviar_comunicado(request):
     if not mensagem:
         messages.error(request, 'Escreva o comunicado antes de enviar.')
     else:
-        nome = request.user.first_name or request.user.username
         Notificacao.objects.create(
             tipo='comunicado',
-            titulo=f'Comunicado de {nome}'[:120],
+            titulo=f'Comunicado de {request.user.perfil.nome}'[:120],
             mensagem=mensagem,
             publico=publico,
             autor=request.user,

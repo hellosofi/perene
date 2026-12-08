@@ -685,6 +685,14 @@ class ConfiguracoesTests(BaseTeste):
         self.assertContains(resposta, f'href="{self.url}"')
         self.assertNotContains(resposta, f'href="{reverse("admin:index")}"')
 
+    def test_iniciais_do_topo_sao_as_mesmas_da_equipe(self):
+        gestor = self.mercado.perfis.get().usuario
+        gestor.first_name = 'Ana Souza'
+        gestor.save()
+        resposta = self.client.get(self.url)
+        self.assertContains(resposta, 'aria-label="Configurações">AS</a>')
+        self.assertContains(resposta, 'Gestor · Ana Souza')
+
     def test_gestor_muda_so_o_proprio_mercado(self):
         outro = criar_mercado('Outro')
         codigo = self.mercado.codigo_convite

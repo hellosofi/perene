@@ -98,10 +98,10 @@
             </form>
 
             <div class="cartao-mercado">
-                <span class="casca__avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":2"|upper }}</span>
+                <span class="casca__avatar" aria-hidden="true">{{ user.perfil.iniciais }}</span>
                 <span>
                     <strong class="cartao-mercado__nome">{{ user.perfil.mercado.nome|default:"Sem mercado" }}</strong>
-                    <span class="cartao-mercado__papel">{{ user.perfil.get_papel_display|default:"Sem perfil" }} · {{ user.first_name|default:user.username }}</span>
+                    <span class="cartao-mercado__papel">{{ user.perfil.get_papel_display|default:"Sem perfil" }} · {{ user.perfil.nome }}</span>
                 </span>
             </div>
         </div>
@@ -116,9 +116,9 @@
             <div class="casca__acoes">
                 {% include "notificacao.html" %}
                 {% if user.perfil.papel == 'gestor' and not user.perfil.mercado.demo %}
-                <a href="{% url 'configuracoes' %}" class="casca__avatar" title="Configurações" aria-label="Configurações">{{ user.first_name|default:user.username|slice:":2"|upper }}</a>
+                <a href="{% url 'configuracoes' %}" class="casca__avatar" title="Configurações" aria-label="Configurações">{{ user.perfil.iniciais }}</a>
                 {% else %}
-                <span class="casca__avatar" title="{{ user.first_name|default:user.username }}">{{ user.first_name|default:user.username|slice:":2"|upper }}</span>
+                <span class="casca__avatar" title="{{ user.perfil.nome }}">{{ user.perfil.iniciais }}</span>
                 {% endif %}
             </div>
         </header>

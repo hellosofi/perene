@@ -14,7 +14,7 @@
 <div class="visao">
 
     <header>
-        <h1>{{ saudacao }}, {{ user.first_name|default:user.username }}</h1>
+        <h1>{{ saudacao }}, {{ user.perfil.nome }}</h1>
         <p class="visao__subtitulo">{% now "l, j \d\e F" %} · veja o que precisa de atenção hoje.</p>
     </header>
 

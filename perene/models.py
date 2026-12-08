@@ -32,6 +32,11 @@ TURNO_CHOICES = [
 ]
 
 
+# nome do cadastro; sem ele, o nome de usuário
+def nome_de(usuario):
+    return usuario.first_name or usuario.username
+
+
 class Perfil(models.Model):
     PAPEL_CHOICES = [
         ('gestor', 'Gestor'),
@@ -40,7 +45,7 @@ class Perfil(models.Model):
 
     @property
     def nome(self):
-        return self.usuario.first_name or self.usuario.username
+        return nome_de(self.usuario)
 
     @property
     def iniciais(self):
