@@ -181,6 +181,39 @@ class ProdutoModelTests(BaseTeste):
         self.assertEqual((self.produto.estoque_minimo, self.produto.dias_alerta), (0, 7))
 
 
+class EstoqueMinimoTests(BaseTeste):
+    """Só o que dá para vender conta para o estoque mínimo."""
+
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.produto = criar_produto(self.mercado, nome='Leite', estoque_minimo=5)
+
+    def test_lote_vencido_ou_avariado_nao_conta(self):
+        criar_lote(self.produto, quantidade=10, validade=dias_a_partir_de_hoje(-1))
+        criar_lote(self.produto, quantidade=10, avariado=True)
+        self.assertEqual(self.produto.quantidade_total, 20)
+        self.assertEqual(self.produto.quantidade_para_vender, 0)
+        self.assertTrue(self.produto.abaixo_do_minimo)
+
+    def test_lote_que_vence_hoje_ainda_conta(self):
+        criar_lote(self.produto, quantidade=5, validade=dias_a_partir_de_hoje(0))
+        self.assertFalse(self.produto.abaixo_do_minimo)
+
+    def test_lote_bom_fica_em_atencao_quando_o_resto_venceu(self):
+        criar_lote(self.produto, quantidade=10, validade=dias_a_partir_de_hoje(-1))
+        bom = criar_lote(self.produto, quantidade=2, validade=dias_a_partir_de_hoje(90))
+        self.assertEqual(bom.situacao, 'atencao')
+
+    def test_telas_e_pepe_mostram_o_produto_em_falta(self):
+        criar_lote(self.produto, quantidade=10, validade=dias_a_partir_de_hoje(-1))
+        self.client.force_login(criar_gestor(self.mercado))
+        self.assertContains(self.client.get(reverse('visao_geral')), 'Restam 0 un. · mínimo 5')
+        self.assertContains(
+            self.client.get(reverse('detalhe_produto', args=[self.produto.pk])), 'abaixo do mínimo · 0 para vender')
+        itens = self.client.get(reverse('pepe_resposta', args=['repor'])).json()['itens']
+        self.assertEqual(itens[0]['texto'], 'Restam 0 un. · mínimo 5')
+
+
 class LoteModelTests(BaseTeste):
     def test_str_mostra_produto_quantidade_e_local(self):
         lote = criar_lote(criar_produto(nome='Arroz'), quantidade=5, local='Prateleira 3')

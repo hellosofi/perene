@@ -142,7 +142,7 @@ def o_que_repor(user):
     return {
         'resposta': 'Estes produtos estão abaixo do mínimo. Quando chegarem, registre o lote.',
         'itens': [
-            item(p.nome, f'Restam {p.quantidade_total} {p.unidade or "un."} · mínimo {p.estoque_minimo}',
+            item(p.nome, f'Restam {p.quantidade_para_vender} {p.unidade or "un."} · mínimo {p.estoque_minimo}',
                  'icon-box', 'atencao', reverse('adicionar_lote', args=[p.id]))
             for p in produtos
         ],

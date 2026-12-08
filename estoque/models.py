@@ -38,6 +38,16 @@ class Produto(models.Model):
         return self.lotes.aggregate(t=Sum('quantidade'))['t'] or 0
 
     @property
+    def quantidade_para_vender(self):
+        # soma ignorando avariado e vencido
+        return sum(lote.quantidade for lote in self.lotes.all() if lote.pode_vender)
+
+    @property
+    def abaixo_do_minimo(self):
+        # mínimo 0 nunca avisa, porque a quantidade nunca é menor que 0
+        return self.quantidade_para_vender < self.estoque_minimo
+
+    @property
     def situacao(self):
         gravidade = {'ok': 0, 'atencao': 1, 'critico': 2}
         situacoes = [lote.situacao for lote in self.lotes.all()]
@@ -63,17 +73,22 @@ class Lote(models.Model):
         return f'{self.produto.nome}: {self.quantidade} ({self.local})'
 
     @property
+    def pode_vender(self):
+        vencido = self.validade is not None and self.validade < timezone.localdate()
+        return not self.avariado and not vencido
+
+    @property
     def situacao(self):
         hoje = timezone.localdate()
         produto = self.produto
 
-        if self.avariado or (self.validade and self.validade < hoje):
+        if not self.pode_vender:
             return 'critico'
 
         if self.validade and self.validade <= hoje + timedelta(days=produto.dias_alerta):
             return 'atencao'
 
-        if produto.estoque_minimo and produto.quantidade_total < produto.estoque_minimo:
+        if produto.abaixo_do_minimo:
             return 'atencao'
 
         return 'ok'
@@ -84,7 +99,7 @@ class Lote(models.Model):
 
     @property
     def prazo_texto(self):
-        """Texto curto sobre a validade, para as etiquetas do estoque."""
+        # etiquetas
         if self.avariado:
             return 'avariado'
         if not self.validade:

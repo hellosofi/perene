@@ -16,7 +16,7 @@ def situacao_do_mercado(mercado):
     lotes = list(Lote.objects.filter(produto__mercado=mercado).select_related('produto'))
     criticos = [l for l in lotes if l.situacao == 'critico']
     atencao = [l for l in lotes if l.situacao == 'atencao']
-    abaixo_minimo = [p for p in produtos if p.estoque_minimo and p.quantidade_total < p.estoque_minimo]
+    abaixo_minimo = [p for p in produtos if p.abaixo_do_minimo]
 
     tarefas = list(Tarefa.objects.filter(mercado=mercado).select_related('responsavel__usuario').order_by('horario'))
     pendentes = [t for t in tarefas if not t.concluida]
@@ -42,7 +42,7 @@ def situacao_do_mercado(mercado):
         prioridades.append({
             'tom': 'atencao', 'icone': 'icon-box',
             'titulo': f'{p.nome} abaixo do mínimo',
-            'texto': f'Restam {p.quantidade_total} {p.unidade or "un."} · mínimo {p.estoque_minimo}',
+            'texto': f'Restam {p.quantidade_para_vender} {p.unidade or "un."} · mínimo {p.estoque_minimo}',
             'acao': 'Registrar lote', 'url': reverse('adicionar_lote', args=[p.id]),
         })
     if atrasadas:

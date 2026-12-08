@@ -48,7 +48,7 @@
             <span class="indicador__rotulo">Estoque mínimo</span>
             <span class="indicador__numero">{{ produto.estoque_minimo }}</span>
             <span class="indicador__detalhe">
-                {% if not produto.estoque_minimo %}sem mínimo definido{% elif total < produto.estoque_minimo %}abaixo do mínimo{% else %}acima do mínimo{% endif %}
+                {% if not produto.estoque_minimo %}sem mínimo definido{% elif produto.abaixo_do_minimo %}abaixo do mínimo · {{ produto.quantidade_para_vender }} para vender{% else %}acima do mínimo{% endif %}
             </span>
         </div>
         <div class="indicador indicador--laranja">
