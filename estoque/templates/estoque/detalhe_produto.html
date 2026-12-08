@@ -54,7 +54,7 @@
         <div class="indicador indicador--laranja">
             <span class="indicador__rotulo">Avariados</span>
             <span class="indicador__numero">{{ avariados|length }}</span>
-            <span class="indicador__detalhe">lote{{ avariados|length|pluralize }} para doar ou dar baixa</span>
+            <span class="indicador__detalhe">fora da venda</span>
         </div>
     </section>
 
@@ -98,7 +98,7 @@
 
     {% for lote in avariados|slice:":1" %}
     <p class="aviso aviso--critico">
-        O lote #{{ lote.id }} está avariado. Separe para doação ou registre como perda para tirá-lo da prateleira.
+        O lote #{{ lote.id }} está avariado. Retire da venda e não doe.
     </p>
     {% endfor %}
 

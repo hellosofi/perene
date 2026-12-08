@@ -402,6 +402,24 @@ class IsolamentoEntreMercadosTests(BaseTeste):
         self.assertEqual(self.produto_alheio.lotes.count(), 1)
 
 
+class LoteAvariadoNaoSeDoaTests(BaseTeste):
+    """As telas dizem o mesmo que o Pepe: lote avariado não pode ser doado."""
+
+    def setUp(self):
+        mercado = criar_mercado()
+        self.client.force_login(criar_gestor(mercado))
+        self.produto = criar_produto(mercado)
+        criar_lote(self.produto, avariado=True)
+
+    def test_pagina_do_produto(self):
+        resposta = self.client.get(reverse('detalhe_produto', args=[self.produto.pk]))
+        self.assertContains(resposta, 'está avariado. Retire da venda e não doe.')
+        self.assertNotContains(resposta, 'para doar')
+
+    def test_visao_geral(self):
+        self.assertContains(self.client.get(reverse('visao_geral')), 'Tire da prateleira e não doe.')
+
+
 class AdicionarProdutoViewTests(BaseTeste):
     DADOS = {
         'nome': 'Iogurte natural', 'codigo': '7891', 'categoria': 'Frios',
