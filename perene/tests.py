@@ -10,8 +10,9 @@ from pathlib import Path
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.test import RequestFactory, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -702,6 +703,43 @@ class ConfiguracoesTests(BaseTeste):
         self.client.force_login(criar_funcionario(self.mercado))
         self.assertRedirects(self.client.get(self.url), reverse('lista_produtos'))
         self.assertNotContains(self.client.get(reverse('lista_produtos')), self.url)
+
+
+# mais produtos não podem virar mais consultas ao banco
+class ConsultasAoBancoTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.client.force_login(criar_gestor(self.mercado))
+        self.produto = criar_produto(self.mercado)
+        self.encher(2)
+
+    def encher(self, quantos):
+        for numero in range(quantos):
+            criar_lote(criar_produto(self.mercado, nome=f'Produto {numero}'))
+            criar_lote(self.produto)
+        atualizar_avisos(self.mercado)
+
+    def contar(self, url, metodo='get'):
+        with CaptureQueriesContext(connection) as consultas:
+            getattr(self.client, metodo)(url)
+        return len(consultas)
+
+    def test_telas_fazem_sempre_o_mesmo_numero(self):
+        urls = [
+            reverse('visao_geral'), reverse('lista_produtos'),
+            reverse('detalhe_produto', args=[self.produto.pk]), reverse('pepe_resposta', args=['hoje']),
+        ]
+        antes = [self.contar(url) for url in urls]
+        self.encher(10)
+        self.assertEqual([self.contar(url) for url in urls], antes)
+
+    def test_marcar_como_lidas_grava_tudo_de_uma_vez(self):
+        url = reverse('marcar_notificacoes_lidas')
+        Notificacao.objects.create(mercado=self.mercado, tipo='comunicado', titulo='a', mensagem='a')
+        antes = self.contar(url, 'post')
+        for _ in range(10):
+            Notificacao.objects.create(mercado=self.mercado, tipo='comunicado', titulo='b', mensagem='b')
+        self.assertEqual(self.contar(url, 'post'), antes)
 
 
 class ContaSemMercadoTests(BaseTeste):

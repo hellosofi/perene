@@ -4,13 +4,14 @@ Usado pela Visão geral e pelo Pepe, para os dois mostrarem os mesmos números.
 """
 from django.urls import reverse
 
-from estoque.models import Lote, Produto
+from estoque.models import Produto
 from funcionarios.models import Tarefa
 
 
 def situacao_do_mercado(mercado):
     produtos = list(Produto.objects.filter(mercado=mercado).prefetch_related('lotes'))
-    lotes = list(Lote.objects.filter(produto__mercado=mercado).select_related('produto'))
+    # usa os lotes que já vieram com os produtos, sem buscar de novo
+    lotes = [lote for produto in produtos for lote in produto.lotes.all()]
     criticos = [l for l in lotes if l.situacao == 'critico']
     atencao = [l for l in lotes if l.situacao == 'atencao']
     abaixo_minimo = [p for p in produtos if p.abaixo_do_minimo]

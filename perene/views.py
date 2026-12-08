@@ -177,8 +177,7 @@ def notificacoes(request):
 @mercado_required
 @require_POST
 def marcar_notificacoes_lidas(request):
-    for n in notificacoes_visiveis(request.user):
-        n.lida_por.add(request.user)
+    request.user.notificacoes_lidas.add(*notificacoes_visiveis(request.user))
     return redirect('notificacoes')
 
 

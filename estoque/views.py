@@ -28,7 +28,7 @@ def contexto_lista(request):
     lotes = (
         Lote.objects
         .filter(produto__mercado=mercado)                               # 9.4
-        .select_related('produto')
+        .prefetch_related('produto__lotes')  # a situação do lote olha os outros lotes do produto
         .order_by(F('validade').asc(nulls_last=True))
     )
 
@@ -207,7 +207,7 @@ def dar_baixa(request, lote_id):
 @mercado_required
 def detalhe_produto(request, produto_id):
     produto = get_object_or_404(                                 # 9.6
-        Produto, pk=produto_id, mercado=mercado_do_usuario(request.user)
+        Produto.objects.prefetch_related('lotes'), pk=produto_id, mercado=mercado_do_usuario(request.user)
     )
     lotes = list(produto.lotes.order_by(F('validade').asc(nulls_last=True)))
 
