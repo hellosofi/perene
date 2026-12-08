@@ -1,15 +1,10 @@
-from django.shortcuts import render
-
-# Create your views here.
-
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Q, F
 from django.http import JsonResponse
-from django.shortcuts import render, redirect
-from django.urls import reverse
-from django.db.models.functions import Coalesce
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from .forms import BaixaForm, LoteForm, ProdutoForm
 from .models import Lote, Produto, SITUACOES, somar_para_vender
 from perene.avisos import atualizar_avisos
 from perene.decorators import mercado_required
@@ -111,9 +106,9 @@ def lista_produtos(request):
 def adicionar_produto(request):
     form = ProdutoForm(request.POST or None)
     if form.is_valid():
-        produto = form.save(commit=False)                        # 9.5 (era: form.save())
-        produto.mercado = mercado_do_usuario(request.user)       # 9.5
-        produto.save()                                           # 9.5
+        produto = form.save(commit=False)
+        produto.mercado = mercado_do_usuario(request.user)
+        produto.save()
         atualizar_avisos(produto.mercado)
         return redirect('lista_produtos')
 
@@ -123,15 +118,13 @@ def adicionar_produto(request):
 
     return render(request, 'estoque/lista_produtos.html', contexto)
 
-from django.shortcuts import get_object_or_404
-from .forms import BaixaForm, LoteForm, ProdutoForm
 
 @mercado_required
 def adicionar_lote(request, produto_id):
     if em_demo(request.user):  # no modo teste, só entram os lotes prontos
         return redirect('chegada_lote')
 
-    produto = get_object_or_404(                                 # 9.6
+    produto = get_object_or_404(
         Produto, pk=produto_id, mercado=mercado_do_usuario(request.user)
     )
     form = LoteForm(request.POST or None)
@@ -212,7 +205,7 @@ def dar_baixa(request, lote_id):
 
 @mercado_required
 def detalhe_produto(request, produto_id):
-    produto = get_object_or_404(                                 # 9.6
+    produto = get_object_or_404(
         Produto.objects.prefetch_related('lotes'), pk=produto_id, mercado=mercado_do_usuario(request.user)
     )
     lotes = list(produto.lotes.order_by(F('validade').asc(nulls_last=True)))

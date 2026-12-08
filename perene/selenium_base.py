@@ -94,6 +94,9 @@ class BaseTestCase(StaticLiveServerTestCase):
     def texto_de(self, seletor_css):
         return self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, seletor_css))).text
 
+    def esperar_texto(self, texto, seletor_css='body'):
+        self.wait.until(EC.text_to_be_present_in_element((By.CSS_SELECTOR, seletor_css), texto))
+
     def existe(self, seletor_css):
         return len(self.driver.find_elements(By.CSS_SELECTOR, seletor_css)) > 0
 
@@ -101,12 +104,12 @@ class BaseTestCase(StaticLiveServerTestCase):
         self.abrir('login_gestor')
         self.preencher('id_usuario', email)
         self.preencher('id_senha', SENHA)
-        self.enviar('form.auth-formulario__conteudo')
+        self.enviar('main form')
         self.esperar_url('/visao-geral/')
 
     def entrar_como_funcionario(self, email):
         self.abrir('login_funcionario')
         self.preencher('id_email', email)
         self.preencher('id_senha', SENHA)
-        self.enviar('form.auth-formulario__conteudo')
+        self.enviar('main form')
         self.esperar_url('/estoque/')

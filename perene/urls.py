@@ -18,6 +18,4 @@ urlpatterns = [
     path("pepe/digitado/", pepe.pepe_digitado, name="pepe_digitado"),
     path("pepe/<slug:pergunta_id>/", pepe.pepe_resposta, name="pepe_resposta"),
     path("notificacoes/comunicado/", notificacoes.enviar_comunicado, name="enviar_comunicado"),
-    # path('adicionar/', views.Add_produto.as_view(), name="inserir_produto"),  # saiu do perene --> estoque
-    # path('produtos/', views.Produto_view.as_view(), name="lista_produtos")    # saiu do perene --> estoque
 ]

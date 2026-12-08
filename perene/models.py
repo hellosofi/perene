@@ -1,11 +1,8 @@
-# import
 from django.db import models
 from django.conf import settings 
 import secrets
 
-# Create your models here.
 
-# 
 def gerar_codigo_convite():
     return secrets.token_hex(4).upper()
 

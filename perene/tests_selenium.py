@@ -13,12 +13,12 @@ from perene.fabricas import criar_funcionario, criar_gestor, criar_mercado
 from perene.models import Mercado
 from perene.selenium_base import BaseTestCase
 from unittest import mock
-from datetime import datetime, timezone as dt_timezone
+from datetime import datetime
 from zoneinfo import ZoneInfo
 from selenium.webdriver.support import expected_conditions as EC
 
 CODIGO_GESTOR = 'codigo-selenium'
-FORMULARIO = 'form.auth-formulario__conteudo'
+FORMULARIO = 'main form'
 DATA_FIXA = datetime(2030, 1, 1, 20, 0, tzinfo=ZoneInfo("America/Recife"))
 
 
@@ -50,7 +50,7 @@ class FluxoDeAcessoSeleniumTests(BaseTestCase):
         self.preencher('id_codigo_mercado', mercado.codigo_convite)
         self.enviar(FORMULARIO)
         self.esperar_url('/estoque/')
-        self.assertIn('Funcionário', self.texto_de('.cartao-mercado__papel'))
+        self.esperar_texto('Funcionário · Maria Souza', 'aside')
 
     def test_codigo_de_gestor_errado_mostra_erro_e_nao_cria_mercado(self):
         self.abrir('cadastro_gestor')
@@ -61,7 +61,7 @@ class FluxoDeAcessoSeleniumTests(BaseTestCase):
         self.preencher('id_codigo', 'codigo-errado')
         self.preencher('id_nome_mercado', 'Mercado Sol')
         self.enviar(FORMULARIO)
-        self.assertEqual(self.texto_de('.campo__erro'), 'Código de acesso inválido.')
+        self.esperar_texto('Código de acesso inválido.', FORMULARIO)
         self.assertEqual(Mercado.objects.count(), 0)
 
     def test_login_com_senha_errada_mostra_a_mensagem_de_erro(self):
@@ -70,12 +70,12 @@ class FluxoDeAcessoSeleniumTests(BaseTestCase):
         self.preencher('id_email', 'func@mercado.com')
         self.preencher('id_senha', 'senha-errada')
         self.enviar(FORMULARIO)
-        self.assertEqual(self.texto_de('.aviso--erro'), 'E-mail ou senha incorretos.')
+        self.assertEqual(self.texto_de("[role='alert']"), 'E-mail ou senha incorretos.')
 
     def test_visitante_que_abre_o_estoque_volta_para_a_pagina_inicial(self):
         self.abrir('lista_produtos')
         self.esperar_url('/perene/')
-        self.assertFalse(self.existe('.barra-lateral'))
+        self.assertFalse(self.existe("form[action$='/perene/sair/']"))
 
     def test_gestor_entra_e_sai_da_conta(self):
         criar_gestor(criar_mercado(), email='chefe@mercado.com')

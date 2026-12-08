@@ -3,8 +3,6 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from estoque.models import Produto
-
 from .models import Mercado, Notificacao
 
 TIPOS = ['expired', 'damaged', 'use_soon', 'low_stock']

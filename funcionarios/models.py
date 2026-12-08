@@ -2,7 +2,6 @@ from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
 
-# Create your models here.
 
 class TarefaQuerySet(models.QuerySet):
     # pendentes até hoje (com as atrasadas de outros dias) e as feitas hoje
@@ -30,9 +29,9 @@ class Tarefa(models.Model):
     
     data = models.DateField(default=timezone.localdate)
     horario = models.TimeField(null=True, blank=True)
-    concluida = models.BooleanField(default=False) # < ------------ 
+    concluida = models.BooleanField(default=False)
     concluida_em = models.DateTimeField(null=True, blank=True, editable=False)
-    mercado = models.ForeignKey(                                  # NOVO
+    mercado = models.ForeignKey(
         'perene.Mercado', on_delete=models.CASCADE,
         related_name='tarefas',
     )

@@ -6,6 +6,7 @@ Organização (pirâmide de testes):
 Os testes de sistema (Selenium) ficam em tests_selenium.py.
 """
 from datetime import time
+from unittest.mock import patch
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
@@ -14,6 +15,7 @@ from django.db import IntegrityError, connection, transaction
 from django.test import RequestFactory, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import escape
 
 from estoque.models import Produto
@@ -34,6 +36,7 @@ from .pepe.busca import achar_pergunta, palavras_de
 from .pepe.escolhas import perguntas_para
 from .pepe.falas import DICAS, NAO_ENTENDI, PERGUNTAS, TITULO_404
 from .utils import mercado_do_usuario
+from .views.mercado import saudacao
 
 User = get_user_model()
 
@@ -500,11 +503,6 @@ class LoginGestorViewTests(BaseTeste):
         criar_gestor(self.mercado, email='chefe@mercado.com')
         self.url = reverse('login_gestor')
 
-    # gestor -> 'visao-geral'
-    # def test_login_correto_leva_ao_estoque(self):
-    #     resposta = self.client.post(self.url, {'usuario': 'chefe@mercado.com', 'senha': SENHA})
-    #     self.assertRedirects(resposta, reverse('lista_produtos'))
-
     def test_senha_errada_fica_na_tela_com_erro(self):
         resposta = self.client.post(self.url, {'usuario': 'chefe@mercado.com', 'senha': 'errada'})
         self.assertContains(resposta, 'Usuário ou senha incorretos.')
@@ -567,10 +565,6 @@ class CadastroGestorViewTests(BaseTeste):
             'senha': SENHA, 'confirmar_senha': SENHA,
             'codigo': CODIGO_GESTOR, 'nome_mercado': 'Mercado Sol', 'cidade_mercado': 'Olinda',
         }
-
-    # mudou na atualização: redireciona gestor p visão-geral
-        # def test_cadastro_correto_leva_ao_estoque(self):
-        #     self.assertRedirects(self.client.post(self.url, self.dados), reverse('lista_produtos'))
 
     def test_cadastro_correto_cria_o_mercado(self):
         self.client.post(self.url, self.dados)
@@ -969,6 +963,14 @@ class ComunicadoPorTurnoTests(BaseTeste):
         self.assertEqual(Notificacao.objects.get().publico, 'todos')
 
 
+class SaudacaoTests(BaseTeste):
+    def test_saudacao_muda_com_a_hora(self):
+        for hora, texto in [(0, 'Bom dia'), (11, 'Bom dia'), (12, 'Boa tarde'), (17, 'Boa tarde'), (18, 'Boa noite')]:
+            agora = timezone.localtime().replace(hour=hora)
+            with self.subTest(hora), patch('perene.views.mercado.timezone.localtime', return_value=agora):
+                self.assertEqual(saudacao(), texto)
+
+
 class ListaDoPepeTests(BaseTeste):
     """Confere os blocos de perene/pepe/falas.py quando alguém cria uma pergunta nova."""
 
@@ -1255,6 +1257,18 @@ class RespostasComDadosDoPepeTests(BaseTeste):
         prioridades = self.client.get(reverse('visao_geral')).context['prioridades']
         self.assertTrue(titulos)
         self.assertEqual(titulos, [p['titulo'] for p in prioridades])
+
+    def test_sem_nada_pendente_o_pepe_avisa(self):
+        for pergunta, usuario, fala in [
+            ('hoje', self.gestor, 'Tudo em dia por aqui!'),
+            ('repor', self.gestor, 'Nenhum produto está abaixo'),
+            ('vence', self.funcionario, 'Nenhum lote vence'),
+            ('tarefas', self.funcionario, 'Você não tem nenhuma tarefa pendente'),
+        ]:
+            with self.subTest(pergunta):
+                dados = self.perguntar(pergunta, usuario).json()
+                self.assertIn(fala, dados['resposta'])
+                self.assertEqual(dados['itens'], [])
 
     def test_hoje_nao_mostra_outro_mercado(self):
         criar_lote(criar_produto(self.outro), avariado=True)

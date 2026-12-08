@@ -52,7 +52,7 @@ def nova_tarefa(request):
 
     if form.is_valid():
         tarefa = form.save(commit=False)
-        tarefa.mercado = mercado                                                # 9.5
+        tarefa.mercado = mercado
         tarefa.save()
         messages.success(request, 'Tarefa criada.')
         return redirect('funcionarios')
