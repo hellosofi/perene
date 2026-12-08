@@ -99,7 +99,7 @@
                 {% for t in f.tarefas.all %}
                 {% include "funcionarios/tarefa.html" %}
                 {% empty %}
-                <li class="coluna-pessoa__vazio">Nenhuma tarefa para esta pessoa.</li>
+                <li class="coluna-pessoa__vazio">Nenhuma tarefa para esta pessoa hoje.</li>
                 {% endfor %}
             </ul>
         </article>
@@ -119,6 +119,19 @@
             </ul>
         </article>
         {% endif %}
+
+        {% if proximos_dias %}
+        <article class="coluna-pessoa">
+            <header class="coluna-pessoa__cabecalho">
+                <h2 class="coluna-pessoa__nome">Próximos dias</h2>
+            </header>
+            <ul class="tarefas">
+                {% for t in proximos_dias %}
+                {% include "funcionarios/tarefa.html" with mostrar_pessoa=True %}
+                {% endfor %}
+            </ul>
+        </article>
+        {% endif %}
     </section>
 
     {% if form_tarefa %}
@@ -128,7 +141,7 @@
             <div class="modal__cabecalho">
                 <div>
                     <h2 class="modal__titulo" id="titulo-modal">Nova tarefa</h2>
-                    <p class="modal__subtitulo">Ela aparece na coluna da pessoa responsável.</p>
+                    <p class="modal__subtitulo">No dia escolhido, ela aparece para a pessoa responsável.</p>
                 </div>
                 <a href="{% url 'funcionarios' %}" class="modal__fechar" aria-label="Fechar">✕</a>
             </div>

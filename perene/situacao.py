@@ -3,25 +3,21 @@
 Usado pela Visão geral e pelo Pepe, para os dois mostrarem os mesmos números.
 """
 from django.urls import reverse
-from django.utils import timezone
 
 from estoque.models import Lote, Produto
 from funcionarios.models import Tarefa
 
 
 def situacao_do_mercado(mercado):
-    agora = timezone.localtime()
-
     produtos = list(Produto.objects.filter(mercado=mercado).prefetch_related('lotes'))
     lotes = list(Lote.objects.filter(produto__mercado=mercado).select_related('produto'))
     criticos = [l for l in lotes if l.situacao == 'critico']
     atencao = [l for l in lotes if l.situacao == 'atencao']
     abaixo_minimo = [p for p in produtos if p.abaixo_do_minimo]
 
-    tarefas = list(Tarefa.objects.filter(mercado=mercado).select_related('responsavel__usuario').order_by('horario'))
+    tarefas = list(Tarefa.objects.filter(mercado=mercado).de_hoje().select_related('responsavel__usuario'))
     pendentes = [t for t in tarefas if not t.concluida]
-    # sem campo de data, "atrasada" = horário de hoje já passou e não foi feita
-    atrasadas = [t for t in pendentes if t.horario and t.horario < agora.time()]
+    atrasadas = [t for t in pendentes if t.atrasada]
 
     prioridades = []
     if criticos:
@@ -49,7 +45,7 @@ def situacao_do_mercado(mercado):
         prioridades.append({
             'tom': 'equipe', 'icone': 'icon-clock',
             'titulo': f'{len(atrasadas)} tarefa(s) atrasada(s)',
-            'texto': 'Passaram do horário e não foram concluídas.',
+            'texto': 'Passaram do prazo e não foram concluídas.',
             'acao': 'Ver tarefas', 'url': reverse('funcionarios'),
         })
 

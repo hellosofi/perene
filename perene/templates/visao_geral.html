@@ -105,7 +105,7 @@
                 <span class="casca__avatar" aria-hidden="true">{{ t.responsavel.iniciais|default:"—" }}</span>
                 <span>
                     <span class="tarefas-equipe__nome">{{ t.titulo }}</span>
-                    <span class="tarefas-equipe__hora">{% if t.horario %}até {{ t.horario|time:"H:i" }}{% else %}sem horário{% endif %}</span>
+                    <span class="tarefas-equipe__hora">{{ t.prazo }}</span>
                 </span>
             </div>
             {% empty %}

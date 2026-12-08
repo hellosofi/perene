@@ -10,7 +10,7 @@
             <span>
                 <span class="tarefa__titulo">{{ t.titulo }}</span>
                 <span class="tarefa__detalhe">
-                    {% if t.concluida %}Feita · toque para desfazer{% else %}{% if t.horario %}Até {{ t.horario|time:"H:i" }}{% else %}Sem horário{% endif %}{% if t.area %} · {{ t.area }}{% endif %}{% if t.atrasada %} · atrasada{% endif %}{% endif %}
+                    {% if t.concluida %}Feita · toque para desfazer{% else %}{{ t.prazo|capfirst }}{% if t.area %} · {{ t.area }}{% endif %}{% if t.atrasada %} · atrasada{% endif %}{% endif %}
                 </span>
             </span>
         </button>

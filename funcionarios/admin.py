@@ -9,5 +9,5 @@ from .models import Tarefa
 
 @admin.register(Tarefa)
 class TarefaAdmin(admin.ModelAdmin):
-    list_display = ('titulo', 'responsavel', 'horario', 'concluida')
-    list_filter = ('concluida', 'responsavel')
+    list_display = ('titulo', 'responsavel', 'data', 'horario', 'concluida')
+    list_filter = ('concluida', 'data', 'responsavel')

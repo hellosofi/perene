@@ -93,14 +93,13 @@ def resolver_hoje(user):
 
 
 def minhas_tarefas(user):
-    tarefas = list(user.perfil.tarefas.filter(concluida=False).order_by('horario'))
+    tarefas = list(user.perfil.tarefas.de_hoje().filter(concluida=False))
     if not tarefas:
-        return {'resposta': 'Você não tem nenhuma tarefa pendente. Bom trabalho!', 'itens': []}
+        return {'resposta': 'Você não tem nenhuma tarefa pendente hoje. Bom trabalho!', 'itens': []}
 
     itens = []
     for t in tarefas:
-        prazo = f'até {t.horario:%H:%M}' if t.horario else 'sem horário'
-        detalhes = [t.area, prazo, 'atrasada' if t.atrasada else '']
+        detalhes = [t.area, t.prazo, 'atrasada' if t.atrasada else '']
         itens.append(item(
             t.titulo, ' · '.join(d for d in detalhes if d),
             icone='icon-clock' if t.atrasada else 'icon-list-check',
@@ -256,7 +255,7 @@ PERGUNTAS = [
         'palavras': ['tarefa', 'crio', 'criar', 'nova'],
         'pergunta': 'Como crio uma tarefa?',
         'resposta': 'Na tela Equipe, toque em Nova tarefa. Diga o que precisa ser feito e, se quiser, '
-                    'escolha o responsável e o horário.',
+                    'escolha o responsável, o dia e o horário.',
         'icone': 'icon-list-check',
         'para': ['gestor'],
         'so_na_tela': True,

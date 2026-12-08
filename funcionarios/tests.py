@@ -4,15 +4,18 @@
   - Integração: a view equipe, com banco de dados e permissões.
 Os testes de sistema (Selenium) ficam em tests_selenium.py.
 """
-from datetime import time
+from datetime import time, timedelta
 
 from django.urls import reverse
+from django.utils import timezone
 
 from perene.fabricas import (
     BaseTeste, criar_funcionario, criar_gestor, criar_membro, criar_mercado, criar_tarefa,
+    dias_a_partir_de_hoje,
 )
 
 from perene.models import Perfil
+from .models import Tarefa
 
 
 
@@ -256,3 +259,95 @@ class MudarTurnoTests(BaseTeste):
         self.client.force_login(self.ana.usuario)
         self.mudar(self.ana, 'tarde')
         self.assertEqual(self.ana.turno, '')
+
+
+class TarefaDoDiaTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.gestor = criar_gestor(self.mercado)
+        self.ana = criar_membro(self.mercado)
+        self.ontem, self.hoje, self.amanha = (dias_a_partir_de_hoje(d) for d in (-1, 0, 1))
+
+    def nova(self, titulo, data, **campos):
+        return criar_tarefa(self.mercado, titulo, self.ana, data=data, **campos)
+
+    def abrir(self, rota, usuario):
+        self.client.force_login(usuario)
+        return self.client.get(reverse(rota))
+
+    # uma de cada: só a feita em outro dia e a de amanhã ficam fora de hoje
+    def criar_todas(self):
+        self.nova('Esquecida', self.ontem)
+        self.nova('De hoje', self.hoje)
+        self.nova('Feita hoje', self.ontem, concluida=True)
+        self.nova('Feita ontem', self.ontem, concluida=True, concluida_em=timezone.now() - timedelta(days=1))
+        self.nova('De amanhã', self.amanha)
+
+    def test_de_hoje_e_proximos_dias(self):
+        self.criar_todas()
+        self.assertCountEqual(
+            Tarefa.objects.de_hoje().values_list('titulo', flat=True), ['Esquecida', 'De hoje', 'Feita hoje'])
+        self.assertEqual(Tarefa.objects.proximos_dias().get().titulo, 'De amanhã')
+
+    def test_todas_as_telas_contam_so_as_de_hoje(self):
+        self.criar_todas()
+        equipe = self.abrir('funcionarios', self.gestor).context
+        ana = equipe['funcionarios'].get()
+        geral = self.abrir('visao_geral', self.gestor).context
+        minhas = self.abrir('minhas_tarefas', self.ana.usuario).context
+        self.assertEqual((equipe['tarefas_concluidas'], equipe['total_tarefas']), (1, 3))
+        self.assertEqual((ana.tarefas_concluidas, ana.total_tarefas, len(ana.tarefas.all())), (1, 3, 3))
+        self.assertEqual((geral['tarefas_feitas'], geral['tarefas_total']), (1, 3))
+        self.assertEqual((len(minhas['feitas']), minhas['total']), (1, 3))
+
+    def test_tarefa_de_amanha_aparece_so_para_o_gestor(self):
+        self.nova('De amanhã', self.amanha)
+        self.assertContains(self.abrir('funcionarios', self.gestor), 'De amanhã')
+        self.assertNotContains(self.abrir('minhas_tarefas', self.ana.usuario), 'De amanhã')
+
+    def test_atrasada_olha_o_dia_e_o_horario(self):
+        self.assertTrue(self.nova('a', self.ontem).atrasada)
+        self.assertTrue(self.nova('b', self.hoje, horario=time(0)).atrasada)
+        self.assertFalse(self.nova('c', self.hoje).atrasada)
+        self.assertFalse(self.nova('d', self.amanha, horario=time(0)).atrasada)
+        self.assertFalse(self.nova('e', self.ontem, concluida=True).atrasada)
+
+    def test_prazo_mostra_o_dia_so_quando_nao_e_hoje(self):
+        self.assertEqual(self.nova('a', self.hoje).prazo, 'sem horário')
+        self.assertEqual(self.nova('b', self.hoje, horario=time(14)).prazo, 'até 14:00')
+        self.assertEqual(self.nova('c', self.ontem, horario=time(14)).prazo, f'{self.ontem:%d/%m} até 14:00')
+
+    def test_concluir_guarda_quando_e_reabrir_limpa(self):
+        tarefa = self.nova('a', self.ontem)
+        self.client.force_login(self.ana.usuario)
+        for valor, guardou in (('1', True), ('0', False)):
+            self.client.post(reverse('concluir_tarefa', args=[tarefa.pk]), {'concluida': valor})
+            tarefa.refresh_from_db()
+            self.assertEqual(tarefa.concluida_em is not None, guardou)
+
+
+class NovaTarefaTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.client.force_login(criar_gestor(self.mercado))
+
+    def enviar(self, **campos):
+        dados = {'titulo': 'Repor arroz', 'data': dias_a_partir_de_hoje(1), **campos}
+        return self.client.post(reverse('nova_tarefa'), dados)
+
+    def test_cria_a_tarefa_no_dia_escolhido(self):
+        self.assertRedirects(self.enviar(), reverse('funcionarios'))
+        tarefa = Tarefa.objects.get()
+        self.assertEqual((tarefa.mercado, tarefa.data), (self.mercado, dias_a_partir_de_hoje(1)))
+
+    def test_formulario_abre_com_o_dia_de_hoje(self):
+        self.assertContains(
+            self.client.get(reverse('nova_tarefa')), f'value="{dias_a_partir_de_hoje(0):%Y-%m-%d}"')
+
+    def test_recusa_dia_que_ja_passou(self):
+        self.assertContains(self.enviar(data=dias_a_partir_de_hoje(-1)), 'Escolha hoje ou um dia depois.')
+        self.assertFalse(Tarefa.objects.exists())
+
+    def test_recusa_responsavel_de_outro_mercado(self):
+        self.enviar(responsavel=criar_membro(criar_mercado('Outro')).pk)
+        self.assertFalse(Tarefa.objects.exists())
