@@ -1,0 +1,19 @@
+{# itens do menu lateral e do menu do celular. curto = nome que aparece no celular #}
+{% include "menu_item.html" with rota="visao_geral" pagina="visao_geral" icone="home" nome="Visão geral" curto="Início" %}
+{% include "menu_item.html" with rota="lista_produtos" pagina="inventario" icone="box" nome="Estoque" %}
+
+{% if user.perfil.papel == 'gestor' %}
+{% include "menu_item.html" with rota="funcionarios" pagina="equipe" icone="users" nome="Equipe" %}
+{% elif user.perfil %}
+{% include "menu_item.html" with rota="minhas_tarefas" pagina="minhas_tarefas" icone="list-check" nome="Minhas tarefas" curto="Tarefas" %}
+{% endif %}
+
+{% if menu == 'menu-lateral' %}
+<span class="menu-lateral__item menu-lateral__item--inativo" aria-disabled="true">
+    <svg width="19" height="19" aria-hidden="true"><use href="#icon-leaf"/></svg>
+    Doações
+    <span class="menu-lateral__em-breve">em breve</span>
+</span>
+{% endif %}
+
+{% include "menu_item.html" with rota="notificacoes" pagina="notificacoes" icone="bell" nome="Notificações" curto="Avisos" %}

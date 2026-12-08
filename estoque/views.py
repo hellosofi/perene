@@ -110,7 +110,7 @@ def contexto_lista(request):
 def lista_produtos(request):
     contexto = contexto_lista(request)
 
-    # modo teste: o lote que acabou de chegar (ver chegada_lote em perene/views.py)
+    # modo teste: o lote que acabou de chegar (ver chegada_lote em perene/views/descubra.py)
     chegada = request.session.pop('chegada', None)
     if chegada:
         contexto['chegou'] = chegada['lote']
