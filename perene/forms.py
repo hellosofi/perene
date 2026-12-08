@@ -88,8 +88,8 @@ class LoginGestorForm(_ComRequest, forms.Form):
             user = authenticate(self.request, username=alvo.get_username(), password=senha) if alvo else None
             if user is None:
                 raise forms.ValidationError('Usuário ou senha incorretos.')
-            if not user.is_staff:
-                raise forms.ValidationError('Esta conta não tem acesso de gestor. Entre pelo login de funcionário.')
+            if not eh_gestor(user):
+                raise forms.ValidationError('Esta conta não é de gestor. Se você é funcionário, entre pelo login de funcionário.')
             self.user = user
         return dados
 
@@ -97,7 +97,7 @@ class LoginGestorForm(_ComRequest, forms.Form):
 # cadastro
 
 class _CadastroBase(_ComRequest, forms.Form):
-    is_staff = False  # as subclasses definem o tipo de conta
+    is_staff = False  # só abre o admin; quem diz se é gestor é o Perfil.papel
 
     nome = forms.CharField(
         label='Nome',

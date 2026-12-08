@@ -20,10 +20,8 @@ def index(request):
 
 
 class AuthView(View):
-    """Base das telas de login e cadastro.
-
-    Valida o formulário, coloca o usuário na sessão e manda para o estoque.
-    """
+    # telas login e cadastro
+    
     form_class = None
     template_name = 'auth.html'
     pagina = {}  # textos e links da tela (ver auth.html)
@@ -40,8 +38,7 @@ class AuthView(View):
             user = form.finalizar()
             login(request, user)
             # gestor começa pela Visão geral; funcionário, pelo estoque
-            perfil = getattr(user, 'perfil', None)
-            if perfil is not None and perfil.papel == 'gestor':
+            if eh_gestor(user):
                 return redirect('visao_geral')
             return redirect('lista_produtos')
         return self.render_form(request, form)
@@ -142,7 +139,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.views.decorators.http import require_POST
 
-from .decorators import gestor_required
+from .decorators import eh_gestor, gestor_required
 from .models import Notificacao
 from .utils import mercado_do_usuario
 

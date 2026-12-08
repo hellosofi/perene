@@ -393,12 +393,24 @@ class LoginGestorFormTests(BaseTeste):
         self.assertTrue(self.form(usuario='chefe@mercado.com').is_valid())
 
     def test_entra_pelo_email_quando_o_usuario_e_diferente(self):
-        User.objects.create_user(username='chefao', email='chefao@x.com', password=SENHA, is_staff=True)
+        chefe = User.objects.create_user(username='chefao', email='chefao@x.com', password=SENHA)
+        Perfil.objects.create(usuario=chefe, mercado=self.mercado, papel='gestor')
         self.assertTrue(self.form(usuario='CHEFAO@x.com').is_valid())
 
-    def test_superusuario_do_admin_entra(self):
+    def test_quem_decide_e_o_papel_e_nao_o_is_staff(self):
+        self.gestor.is_staff = False
+        self.gestor.save()
+        self.assertTrue(self.form().is_valid())
+
+        funcionario = criar_funcionario(self.mercado, email='func@mercado.com')
+        funcionario.is_staff = True
+        funcionario.save()
+        self.assertFalse(self.form(usuario='func@mercado.com').is_valid())
+
+    def test_superusuario_sem_perfil_nao_entra(self):
+        # ele usa o /admin/; no app, não teria mercado para mostrar
         User.objects.create_superuser(username='admin', password=SENHA)
-        self.assertTrue(self.form(usuario='admin').is_valid())
+        self.assertFalse(self.form(usuario='admin').is_valid())
 
     def test_senha_errada_e_recusada(self):
         self.assertIn('incorretos', self.form(senha='errada').non_field_errors()[0])
