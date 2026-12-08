@@ -51,7 +51,7 @@ def criar_funcionario(mercado, email='func@mercado.com', nome='Funcionário'):
 
 
 def criar_produto(mercado=None, nome='Leite', **campos):
-    return Produto.objects.create(mercado=mercado, nome=nome, **campos)
+    return Produto.objects.create(mercado=mercado or criar_mercado(), nome=nome, **campos)
 
 
 def criar_lote(produto, **campos):
@@ -72,6 +72,6 @@ def criar_membro(mercado=None, nome='Ana Souza'):
 
 def criar_tarefa(mercado, titulo='Repor iogurtes', responsavel=None, concluida=False, **campos):
     return Tarefa.objects.create(
-        mercado=mercado, titulo=titulo, responsavel=responsavel,
+        mercado=mercado or criar_mercado(), titulo=titulo, responsavel=responsavel,
         concluida=concluida, **campos,
     )

@@ -6,7 +6,7 @@
         <div class="faixa-demo__aviso">
             <span class="pepe-circulo"><img src="{% static 'images/pepe/pepe-acenando.png' %}" alt=""></span>
             {% if user.perfil.papel == 'funcionario' %}
-            <p><strong>É isto que a sua equipe vê</strong><br>Você está na conta da {{ user.first_name }}, de teste.</p>
+            <p><strong>É isto que a sua equipe vê</strong><br>Você está na conta da {{ user.perfil.nome }}, de teste.</p>
             {% else %}
             <p><strong>Modo teste</strong><br>Os dados são fictícios.</p>
             {% endif %}

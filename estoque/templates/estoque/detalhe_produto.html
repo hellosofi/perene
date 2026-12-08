@@ -48,13 +48,13 @@
             <span class="indicador__rotulo">Estoque mínimo</span>
             <span class="indicador__numero">{{ produto.estoque_minimo }}</span>
             <span class="indicador__detalhe">
-                {% if not produto.estoque_minimo %}sem mínimo definido{% elif total < produto.estoque_minimo %}abaixo do mínimo{% else %}acima do mínimo{% endif %}
+                {% if not produto.estoque_minimo %}sem mínimo definido{% elif produto.abaixo_do_minimo %}abaixo do mínimo · {{ produto.quantidade_para_vender }} para vender{% else %}acima do mínimo{% endif %}
             </span>
         </div>
         <div class="indicador indicador--laranja">
             <span class="indicador__rotulo">Avariados</span>
             <span class="indicador__numero">{{ avariados|length }}</span>
-            <span class="indicador__detalhe">lote{{ avariados|length|pluralize }} para doar ou dar baixa</span>
+            <span class="indicador__detalhe">fora da venda</span>
         </div>
     </section>
 
@@ -74,6 +74,7 @@
             <span>Local</span>
             <span>Observação</span>
             <span>Situação</span>
+            <span>Ações</span>
         </div>
 
         {% for lote in lotes %}
@@ -90,6 +91,10 @@
             <span class="lotes-produto__so-desktop">{{ lote.local }}</span>
             <span class="lotes-produto__so-desktop">{{ lote.observacao|default:"—" }}</span>
             <span><span class="etiqueta etiqueta--{{ lote.situacao }}">{{ lote.situacao_label }}</span></span>
+            <span class="lotes-produto__acoes">
+                <a href="{% url 'editar_lote' lote.id %}" aria-label="Editar o lote {{ lote.id }}">Editar</a>
+                <a href="{% url 'dar_baixa' lote.id %}" aria-label="Dar baixa no lote {{ lote.id }}">Dar baixa</a>
+            </span>
         </div>
         {% empty %}
         <p class="lotes-produto__vazio">Este produto ainda não tem lotes.</p>
@@ -98,7 +103,7 @@
 
     {% for lote in avariados|slice:":1" %}
     <p class="aviso aviso--critico">
-        O lote #{{ lote.id }} está avariado. Separe para doação ou registre como perda para tirá-lo da prateleira.
+        O lote #{{ lote.id }} está avariado. Retire da venda e não doe.
     </p>
     {% endfor %}
 

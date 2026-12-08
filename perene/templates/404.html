@@ -1,20 +1,10 @@
 {% load static %}
-{# Página não encontrada. O Django usa este arquivo sozinho quando DEBUG é False. As falas ficam em perene/pepe.py. #}
+{# Página não encontrada. O Django usa este arquivo sozinho quando DEBUG é False. As falas ficam em perene/pepe/falas.py. #}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% include "cabeca.html" %}
     <title>Página não encontrada | Perene</title>
-    <link rel="icon" type="image/svg+xml" href="{% static 'images/marca/favicon.svg' %}">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&family=Smooch+Sans:wght@700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="{% static 'css/base/tokens.css' %}">
-    <link rel="stylesheet" href="{% static 'css/base/reset.css' %}">
-    <link rel="stylesheet" href="{% static 'css/base/tipografia.css' %}">
     <link rel="stylesheet" href="{% static 'css/componentes/botao.css' %}">
     <link rel="stylesheet" href="{% static 'css/componentes/pepe.css' %}">
     <link rel="stylesheet" href="{% static 'css/paginas/erro.css' %}">

@@ -6,16 +6,21 @@ Organização (pirâmide de testes):
 Os testes de sistema (Selenium) ficam em tests_selenium.py.
 """
 from datetime import time
+from unittest.mock import patch
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
+from django.db import IntegrityError, connection, transaction
 from django.test import RequestFactory, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import escape
 
 from estoque.models import Produto
 
+from .avisos import atualizar_avisos
 from .context_processors import notificacoes, url_do_link
 from .decorators import eh_gestor
 from .fabricas import (
@@ -27,11 +32,11 @@ from .forms import (
     LoginFuncionarioForm, LoginGestorForm,
 )
 from .models import Mercado, Notificacao, Perfil, gerar_codigo_convite
-from .pepe import (
-    DICAS, NAO_ENTENDI, PERGUNTAS, TITULO_404,
-    achar_pergunta, palavras_de, perguntas_para,
-)
+from .pepe.busca import achar_pergunta, palavras_de
+from .pepe.escolhas import perguntas_para
+from .pepe.falas import DICAS, NAO_ENTENDI, PERGUNTAS, TITULO_404
 from .utils import mercado_do_usuario
+from .views.mercado import saudacao
 
 User = get_user_model()
 
@@ -393,12 +398,24 @@ class LoginGestorFormTests(BaseTeste):
         self.assertTrue(self.form(usuario='chefe@mercado.com').is_valid())
 
     def test_entra_pelo_email_quando_o_usuario_e_diferente(self):
-        User.objects.create_user(username='chefao', email='chefao@x.com', password=SENHA, is_staff=True)
+        chefe = User.objects.create_user(username='chefao', email='chefao@x.com', password=SENHA)
+        Perfil.objects.create(usuario=chefe, mercado=self.mercado, papel='gestor')
         self.assertTrue(self.form(usuario='CHEFAO@x.com').is_valid())
 
-    def test_superusuario_do_admin_entra(self):
+    def test_quem_decide_e_o_papel_e_nao_o_is_staff(self):
+        self.gestor.is_staff = False
+        self.gestor.save()
+        self.assertTrue(self.form().is_valid())
+
+        funcionario = criar_funcionario(self.mercado, email='func@mercado.com')
+        funcionario.is_staff = True
+        funcionario.save()
+        self.assertFalse(self.form(usuario='func@mercado.com').is_valid())
+
+    def test_superusuario_sem_perfil_nao_entra(self):
+        # ele usa o /admin/; no app, não teria mercado para mostrar
         User.objects.create_superuser(username='admin', password=SENHA)
-        self.assertTrue(self.form(usuario='admin').is_valid())
+        self.assertFalse(self.form(usuario='admin').is_valid())
 
     def test_senha_errada_e_recusada(self):
         self.assertIn('incorretos', self.form(senha='errada').non_field_errors()[0])
@@ -486,11 +503,6 @@ class LoginGestorViewTests(BaseTeste):
         criar_gestor(self.mercado, email='chefe@mercado.com')
         self.url = reverse('login_gestor')
 
-    # gestor -> 'visao-geral'
-    # def test_login_correto_leva_ao_estoque(self):
-    #     resposta = self.client.post(self.url, {'usuario': 'chefe@mercado.com', 'senha': SENHA})
-    #     self.assertRedirects(resposta, reverse('lista_produtos'))
-
     def test_senha_errada_fica_na_tela_com_erro(self):
         resposta = self.client.post(self.url, {'usuario': 'chefe@mercado.com', 'senha': 'errada'})
         self.assertContains(resposta, 'Usuário ou senha incorretos.')
@@ -553,10 +565,6 @@ class CadastroGestorViewTests(BaseTeste):
             'senha': SENHA, 'confirmar_senha': SENHA,
             'codigo': CODIGO_GESTOR, 'nome_mercado': 'Mercado Sol', 'cidade_mercado': 'Olinda',
         }
-
-    # mudou na atualização: redireciona gestor p visão-geral
-        # def test_cadastro_correto_leva_ao_estoque(self):
-        #     self.assertRedirects(self.client.post(self.url, self.dados), reverse('lista_produtos'))
 
     def test_cadastro_correto_cria_o_mercado(self):
         self.client.post(self.url, self.dados)
@@ -659,6 +667,171 @@ class ProtecaoDeAcessoTests(BaseTeste):
         self.assertNotContains(self.client.get(reverse('lista_produtos')), reverse('funcionarios'))
 
 
+class ConfiguracoesTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado('Mercado Sol')
+        self.url = reverse('configuracoes')
+        self.client.force_login(criar_gestor(self.mercado))
+
+    def test_menu_leva_para_configuracoes_e_nao_para_o_admin(self):
+        resposta = self.client.get(reverse('visao_geral'))
+        self.assertContains(resposta, f'href="{self.url}"')
+        self.assertNotContains(resposta, f'href="{reverse("admin:index")}"')
+
+    def test_iniciais_do_topo_sao_as_mesmas_da_equipe(self):
+        gestor = self.mercado.perfis.get().usuario
+        gestor.first_name = 'Ana Souza'
+        gestor.save()
+        resposta = self.client.get(self.url)
+        self.assertContains(resposta, 'aria-label="Configurações">AS</a>')
+        self.assertContains(resposta, 'Gestor · Ana Souza')
+
+    def test_gestor_muda_so_o_proprio_mercado(self):
+        outro = criar_mercado('Outro')
+        codigo = self.mercado.codigo_convite
+        self.assertRedirects(self.client.post(self.url, {'nome': 'Mercado Lua', 'cidade': 'Olinda'}), self.url)
+        self.mercado.refresh_from_db()
+        outro.refresh_from_db()
+        self.assertEqual((self.mercado.nome, self.mercado.cidade), ('Mercado Lua', 'Olinda'))
+        self.assertEqual((self.mercado.codigo_convite, outro.nome), (codigo, 'Outro'))
+
+    def test_nome_vazio_nao_salva(self):
+        self.assertTrue(self.client.post(self.url, {'nome': ' ', 'cidade': ''}).context['form'].errors)
+        self.mercado.refresh_from_db()
+        self.assertEqual(self.mercado.nome, 'Mercado Sol')
+
+    def test_funcionario_nao_entra_nem_ve_o_link(self):
+        self.client.force_login(criar_funcionario(self.mercado))
+        self.assertRedirects(self.client.get(self.url), reverse('lista_produtos'))
+        self.assertNotContains(self.client.get(reverse('lista_produtos')), self.url)
+
+
+# mais produtos não podem virar mais consultas ao banco
+class ConsultasAoBancoTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.client.force_login(criar_gestor(self.mercado))
+        self.produto = criar_produto(self.mercado)
+        self.encher(2)
+
+    def encher(self, quantos):
+        for numero in range(quantos):
+            criar_lote(criar_produto(self.mercado, nome=f'Produto {numero}'))
+            criar_lote(self.produto)
+        atualizar_avisos(self.mercado)
+
+    def contar(self, url, metodo='get'):
+        with CaptureQueriesContext(connection) as consultas:
+            getattr(self.client, metodo)(url)
+        return len(consultas)
+
+    def test_telas_fazem_sempre_o_mesmo_numero(self):
+        urls = [
+            reverse('visao_geral'), reverse('lista_produtos'),
+            reverse('detalhe_produto', args=[self.produto.pk]), reverse('pepe_resposta', args=['hoje']),
+        ]
+        antes = [self.contar(url) for url in urls]
+        self.encher(10)
+        self.assertEqual([self.contar(url) for url in urls], antes)
+
+    def test_marcar_como_lidas_grava_tudo_de_uma_vez(self):
+        url = reverse('marcar_notificacoes_lidas')
+        Notificacao.objects.create(mercado=self.mercado, tipo='comunicado', titulo='a', mensagem='a')
+        antes = self.contar(url, 'post')
+        for _ in range(10):
+            Notificacao.objects.create(mercado=self.mercado, tipo='comunicado', titulo='b', mensagem='b')
+        self.assertEqual(self.contar(url, 'post'), antes)
+
+
+class ContaSemMercadoTests(BaseTeste):
+    TELAS = ['visao_geral', 'lista_produtos', 'adicionar_produto', 'notificacoes', 'funcionarios', 'minhas_tarefas']
+
+    def test_administrador_vai_para_o_admin(self):
+        self.client.force_login(User.objects.create_superuser(username='root', password=SENHA))
+        for rota in self.TELAS:
+            with self.subTest(rota):
+                self.assertRedirects(self.client.get(reverse(rota)), reverse('admin:index'))
+
+    def test_conta_comum_sai_e_volta_para_o_inicio(self):
+        self.client.force_login(User.objects.create_user(username='ana', password=SENHA))
+        self.assertRedirects(self.client.get(reverse('lista_produtos')), reverse('index'))
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_nao_cria_produto(self):
+        self.client.force_login(User.objects.create_superuser(username='root', password=SENHA))
+        self.client.post(reverse('adicionar_produto'), {'nome': 'Leite', 'estoque_minimo': 0, 'dias_alerta': 7})
+        self.assertEqual(Produto.objects.count(), 0)
+
+    def test_nao_entra_pelo_login_de_funcionario(self):
+        User.objects.create_user(username='ana', email='ana@x.com', password=SENHA)
+        formulario = LoginFuncionarioForm({'email': 'ana@x.com', 'senha': SENHA})
+        self.assertIn('não tem mercado', formulario.non_field_errors()[0])
+
+    def test_o_banco_recusa_produto_sem_mercado(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Produto.objects.create(nome='Sem dono')
+
+
+class AvisosDeEstoqueTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.client.force_login(criar_gestor(self.mercado))
+        self.produto = criar_produto(self.mercado, 'Leite')
+
+    def tipos(self):
+        return sorted(self.mercado.notificacoes.values_list('tipo', flat=True))
+
+    def test_primeiro_acesso_do_dia_cria_os_avisos(self):
+        criar_lote(self.produto, validade=dias_a_partir_de_hoje(-1))
+        criar_lote(self.produto, validade=dias_a_partir_de_hoje(3))
+        criar_lote(self.produto, validade=dias_a_partir_de_hoje(90))
+        criar_lote(self.produto, avariado=True)
+        criar_produto(self.mercado, 'Arroz', estoque_minimo=5)
+        resposta = self.client.get(reverse('visao_geral'))
+        self.assertEqual(self.tipos(), ['damaged', 'expired', 'low_stock', 'use_soon'])
+        self.assertEqual(resposta.context['notificacoes_novas'], 4)
+
+    def test_nao_repete_e_continua_lido(self):
+        criar_lote(self.produto, avariado=True)
+        self.client.get(reverse('visao_geral'))
+        self.client.post(reverse('marcar_notificacoes_lidas'))
+        Mercado.objects.update(avisos_em=dias_a_partir_de_hoje(-1))
+        resposta = self.client.get(reverse('visao_geral'))
+        self.assertEqual(self.tipos(), ['damaged'])
+        self.assertEqual(resposta.context['notificacoes_novas'], 0)
+
+    def test_lote_que_venceu_de_um_dia_para_o_outro_troca_de_aviso(self):
+        lote = criar_lote(self.produto, validade=dias_a_partir_de_hoje(1))
+        atualizar_avisos(self.mercado)
+        self.assertEqual(self.tipos(), ['use_soon'])
+        lote.validade = dias_a_partir_de_hoje(-1)
+        lote.save()
+        atualizar_avisos(self.mercado)
+        self.assertEqual(self.tipos(), ['expired'])
+
+    def test_registrar_editar_e_dar_baixa_atualizam_na_hora(self):
+        self.client.get(reverse('visao_geral'))
+        dados = {'quantidade': 5, 'local': 'Balcão', 'avariado': 'on'}
+        self.client.post(reverse('adicionar_lote', args=[self.produto.pk]), dados)
+        self.assertEqual(self.tipos(), ['damaged'])
+
+        lote = self.produto.lotes.get()
+        self.client.post(reverse('editar_lote', args=[lote.pk]), {**dados, 'local': 'Câmara fria'})
+        self.assertIn('Câmara fria', self.mercado.notificacoes.get().mensagem)
+
+        self.client.post(reverse('dar_baixa', args=[lote.pk]), {'quantidade': 5, 'motivo': 'avariado'})
+        self.assertEqual(self.tipos(), [])
+
+    def test_nao_apaga_comunicado_nem_aviso_de_outro_mercado(self):
+        outro = criar_mercado('Outro')
+        criar_lote(criar_produto(outro), avariado=True)
+        atualizar_avisos(outro)
+        self.client.post(reverse('enviar_comunicado'), {'mensagem': 'Reunião'})
+        atualizar_avisos(self.mercado)
+        self.assertEqual(self.tipos(), ['comunicado'])
+        self.assertEqual(outro.notificacoes.count(), 1)
+
+
 class LinkParaEquipeTests(BaseTeste):
     """A tela Equipe é só para gestores: o funcionário não pode ver link para ela."""
 
@@ -749,8 +922,57 @@ class NotificacoesPorMercadoTests(BaseTeste):
         self.assertEqual(resposta.context['notificacoes_novas'], 0)
 
 
+class ComunicadoPorTurnoTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.gestor = criar_gestor(self.mercado)
+        self.ana = criar_funcionario(self.mercado, email='ana@x.com')
+        self.ana.perfil.turno = 'manha'
+        self.ana.perfil.save()
+
+    def enviar(self, publico, mensagem='Reunião'):
+        self.client.force_login(self.gestor)
+        return self.client.post(
+            reverse('enviar_comunicado'), {'mensagem': mensagem, 'publico': publico}, follow=True)
+
+    # quantos comunicados a pessoa vê no sininho e na tela
+    def recebidos(self, usuario):
+        self.client.force_login(usuario)
+        contexto = self.client.get(reverse('notificacoes')).context
+        self.assertEqual(contexto['notificacoes_novas'], contexto['novas'])
+        return contexto['novas']
+
+    def test_funcionario_recebe_o_do_turno_dele_e_o_de_todos(self):
+        for publico in ('todos', 'manha', 'tarde', 'noite'):
+            self.enviar(publico)
+        self.assertEqual(self.recebidos(self.ana), 2)
+
+    def test_gestor_e_quem_esta_sem_turno_recebem_todos(self):
+        sem_turno = criar_funcionario(self.mercado, email='caio@x.com')
+        for publico in ('todos', 'manha', 'tarde', 'noite'):
+            self.enviar(publico)
+        self.assertEqual(self.recebidos(self.gestor), 4)
+        self.assertEqual(self.recebidos(sem_turno), 4)
+
+    def test_mostra_para_quem_foi(self):
+        self.assertContains(self.enviar('manha'), 'Para: turno da manhã.')
+
+    def test_turno_invalido_vai_para_todos_e_vazio_nao_envia(self):
+        self.enviar('madrugada')
+        self.enviar('todos', mensagem='  ')
+        self.assertEqual(Notificacao.objects.get().publico, 'todos')
+
+
+class SaudacaoTests(BaseTeste):
+    def test_saudacao_muda_com_a_hora(self):
+        for hora, texto in [(0, 'Bom dia'), (11, 'Bom dia'), (12, 'Boa tarde'), (17, 'Boa tarde'), (18, 'Boa noite')]:
+            agora = timezone.localtime().replace(hour=hora)
+            with self.subTest(hora), patch('perene.views.mercado.timezone.localtime', return_value=agora):
+                self.assertEqual(saudacao(), texto)
+
+
 class ListaDoPepeTests(BaseTeste):
-    """Confere os blocos de perene/pepe.py quando alguém cria uma pergunta nova."""
+    """Confere os blocos de perene/pepe/falas.py quando alguém cria uma pergunta nova."""
 
     def test_ids_nao_se_repetem(self):
         ids = [p['id'] for p in PERGUNTAS]
@@ -1035,6 +1257,18 @@ class RespostasComDadosDoPepeTests(BaseTeste):
         prioridades = self.client.get(reverse('visao_geral')).context['prioridades']
         self.assertTrue(titulos)
         self.assertEqual(titulos, [p['titulo'] for p in prioridades])
+
+    def test_sem_nada_pendente_o_pepe_avisa(self):
+        for pergunta, usuario, fala in [
+            ('hoje', self.gestor, 'Tudo em dia por aqui!'),
+            ('repor', self.gestor, 'Nenhum produto está abaixo'),
+            ('vence', self.funcionario, 'Nenhum lote vence'),
+            ('tarefas', self.funcionario, 'Você não tem nenhuma tarefa pendente'),
+        ]:
+            with self.subTest(pergunta):
+                dados = self.perguntar(pergunta, usuario).json()
+                self.assertIn(fala, dados['resposta'])
+                self.assertEqual(dados['itens'], [])
 
     def test_hoje_nao_mostra_outro_mercado(self):
         criar_lote(criar_produto(self.outro), avariado=True)

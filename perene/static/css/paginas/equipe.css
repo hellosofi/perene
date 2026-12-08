@@ -158,6 +158,18 @@
     color: var(--cor-texto-suave);
 }
 
+.coluna-pessoa__turno {
+    width: 100%;
+    min-height: var(--area-toque);
+    padding: 0 var(--espaco-4);
+    border: var(--borda-fina) solid var(--cor-linha);
+    border-radius: var(--raio-pilula);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-family: var(--fonte-texto);
+    font-size: var(--texto-s);
+}
+
 .coluna-pessoa__contagem {
     display: flex;
     justify-content: space-between;

@@ -2,19 +2,8 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include "cabeca.html" %}
     <title>{% block titulo %}Perene{% endblock %}</title>
-    <link rel="icon" type="image/svg+xml" href="{% static 'images/marca/favicon.svg' %}">
-    <link rel="alternate icon" type="image/png" href="{% static 'images/favicon.png' %}">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&family=Smooch+Sans:wght@700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="{% static 'css/base/tokens.css' %}">
-    <link rel="stylesheet" href="{% static 'css/base/reset.css' %}">
-    <link rel="stylesheet" href="{% static 'css/base/tipografia.css' %}">
     <link rel="stylesheet" href="{% static 'css/componentes/aviso.css' %}">
     <link rel="stylesheet" href="{% static 'css/componentes/botao.css' %}">
     <link rel="stylesheet" href="{% static 'css/componentes/notificacoes.css' %}">
@@ -35,56 +24,12 @@
         </a>
 
         <nav class="menu-lateral" aria-label="Navegação principal">
-            <a href="{% url 'visao_geral' %}"
-               class="menu-lateral__item{% if pagina_atual == 'visao_geral' %} menu-lateral__item--ativo{% endif %}"
-               {% if pagina_atual == 'visao_geral' %}aria-current="page"{% endif %}>
-                <svg width="19" height="19" aria-hidden="true"><use href="#icon-home"/></svg>
-                Visão geral
-            </a>
-
-            <a href="{% url 'lista_produtos' %}"
-               class="menu-lateral__item{% if pagina_atual == 'inventario' %} menu-lateral__item--ativo{% endif %}"
-               {% if pagina_atual == 'inventario' %}aria-current="page"{% endif %}>
-                <svg width="19" height="19" aria-hidden="true"><use href="#icon-box"/></svg>
-                Estoque
-            </a>
-
-            {% if user.perfil.papel == 'gestor' %}
-            <a href="{% url 'funcionarios' %}"
-               class="menu-lateral__item{% if pagina_atual == 'equipe' %} menu-lateral__item--ativo{% endif %}"
-               {% if pagina_atual == 'equipe' %}aria-current="page"{% endif %}>
-                <svg width="19" height="19" aria-hidden="true"><use href="#icon-users"/></svg>
-                Equipe
-            </a>
-            {% elif user.perfil %}
-            <a href="{% url 'minhas_tarefas' %}"
-               class="menu-lateral__item{% if pagina_atual == 'minhas_tarefas' %} menu-lateral__item--ativo{% endif %}"
-               {% if pagina_atual == 'minhas_tarefas' %}aria-current="page"{% endif %}>
-                <svg width="19" height="19" aria-hidden="true"><use href="#icon-list-check"/></svg>
-                Minhas tarefas
-            </a>
-            {% endif %}
-
-            <span class="menu-lateral__item menu-lateral__item--inativo" aria-disabled="true">
-                <svg width="19" height="19" aria-hidden="true"><use href="#icon-leaf"/></svg>
-                Doações
-                <span class="menu-lateral__em-breve">em breve</span>
-            </span>
-
-            <a href="{% url 'notificacoes' %}"
-               class="menu-lateral__item{% if pagina_atual == 'notificacoes' %} menu-lateral__item--ativo{% endif %}"
-               {% if pagina_atual == 'notificacoes' %}aria-current="page"{% endif %}>
-                <svg width="19" height="19" aria-hidden="true"><use href="#icon-bell"/></svg>
-                Notificações
-            </a>
+            {% include "menu.html" with menu="menu-lateral" tamanho=19 %}
         </nav>
 
         <div class="casca__rodape">
             {% if user.perfil.papel == 'gestor' and not user.perfil.mercado.demo %}
-            <a href="{% url 'admin:index' %}" class="menu-lateral__item">
-                <svg width="19" height="19" aria-hidden="true"><use href="#icon-settings"/></svg>
-                Configurações
-            </a>
+            {% include "menu_item.html" with menu="menu-lateral" tamanho=19 rota="configuracoes" pagina="configuracoes" icone="settings" nome="Configurações" %}
             {% endif %}
 
             <form method="post" action="{% url 'sair' %}">
@@ -96,10 +41,10 @@
             </form>
 
             <div class="cartao-mercado">
-                <span class="casca__avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":2"|upper }}</span>
+                <span class="casca__avatar" aria-hidden="true">{{ user.perfil.iniciais }}</span>
                 <span>
                     <strong class="cartao-mercado__nome">{{ user.perfil.mercado.nome|default:"Sem mercado" }}</strong>
-                    <span class="cartao-mercado__papel">{{ user.perfil.get_papel_display|default:"Sem perfil" }} · {{ user.first_name|default:user.username }}</span>
+                    <span class="cartao-mercado__papel">{{ user.perfil.get_papel_display|default:"Sem perfil" }} · {{ user.perfil.nome }}</span>
                 </span>
             </div>
         </div>
@@ -113,7 +58,11 @@
 
             <div class="casca__acoes">
                 {% include "notificacao.html" %}
-                <span class="casca__avatar" title="{{ user.first_name|default:user.username }}">{{ user.first_name|default:user.username|slice:":2"|upper }}</span>
+                {% if user.perfil.papel == 'gestor' and not user.perfil.mercado.demo %}
+                <a href="{% url 'configuracoes' %}" class="casca__avatar" title="Configurações" aria-label="Configurações">{{ user.perfil.iniciais }}</a>
+                {% else %}
+                <span class="casca__avatar" title="{{ user.perfil.nome }}">{{ user.perfil.iniciais }}</span>
+                {% endif %}
             </div>
         </header>
 
@@ -133,37 +82,7 @@
     </div>
 
     <nav class="menu-inferior" aria-label="Navegação principal no celular">
-        <a href="{% url 'visao_geral' %}"
-           class="menu-inferior__item{% if pagina_atual == 'visao_geral' %} menu-inferior__item--ativo{% endif %}">
-            <svg width="20" height="20" aria-hidden="true"><use href="#icon-home"/></svg>
-            Início
-        </a>
-
-        <a href="{% url 'lista_produtos' %}"
-           class="menu-inferior__item{% if pagina_atual == 'inventario' %} menu-inferior__item--ativo{% endif %}">
-            <svg width="20" height="20" aria-hidden="true"><use href="#icon-box"/></svg>
-            Estoque
-        </a>
-
-        {% if user.perfil.papel == 'gestor' %}
-        <a href="{% url 'funcionarios' %}"
-           class="menu-inferior__item{% if pagina_atual == 'equipe' %} menu-inferior__item--ativo{% endif %}">
-            <svg width="20" height="20" aria-hidden="true"><use href="#icon-users"/></svg>
-            Equipe
-        </a>
-        {% elif user.perfil %}
-        <a href="{% url 'minhas_tarefas' %}"
-           class="menu-inferior__item{% if pagina_atual == 'minhas_tarefas' %} menu-inferior__item--ativo{% endif %}">
-            <svg width="20" height="20" aria-hidden="true"><use href="#icon-list-check"/></svg>
-            Tarefas
-        </a>
-        {% endif %}
-
-        <a href="{% url 'notificacoes' %}"
-           class="menu-inferior__item{% if pagina_atual == 'notificacoes' %} menu-inferior__item--ativo{% endif %}">
-            <svg width="20" height="20" aria-hidden="true"><use href="#icon-bell"/></svg>
-            Avisos
-        </a>
+        {% include "menu.html" with menu="menu-inferior" tamanho=20 %}
 
         <form method="post" action="{% url 'sair' %}" class="menu-inferior__form">
             {% csrf_token %}

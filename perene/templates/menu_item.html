@@ -1,0 +1,7 @@
+{# um item do menu; fica destacado quando a página dele está aberta #}
+<a href="{% url rota %}"
+   class="{{ menu }}__item{% if pagina_atual == pagina %} {{ menu }}__item--ativo{% endif %}"
+   {% if pagina_atual == pagina %}aria-current="page"{% endif %}>
+    <svg width="{{ tamanho }}" height="{{ tamanho }}" aria-hidden="true"><use href="#icon-{{ icone }}"/></svg>
+    {% if menu == 'menu-inferior' and curto %}{{ curto }}{% else %}{{ nome }}{% endif %}
+</a>

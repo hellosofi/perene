@@ -1,14 +1,8 @@
-# import
 from django.db import models
 from django.conf import settings 
 import secrets
 
-from estoque.models import Produto, Lote
-from funcionarios.models import Tarefa
 
-# Create your models here.
-
-# 
 def gerar_codigo_convite():
     return secrets.token_hex(4).upper()
 
@@ -17,6 +11,7 @@ class Mercado(models.Model):
     cidade = models.CharField(max_length=100, blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
     demo = models.BooleanField('mercado de teste', default=False, editable=False)  # ver demo.py
+    avisos_em = models.DateField(null=True, editable=False)  # último dia em que os avisos foram conferidos
     codigo_convite = models.CharField(
         max_length=8, unique=True, default=gerar_codigo_convite, editable=False
     )    
@@ -24,6 +19,18 @@ class Mercado(models.Model):
     def __str__(self):
         return self.nome
         
+TURNO_CHOICES = [
+    ('manha', 'Turno da manhã'),
+    ('tarde', 'Turno da tarde'),
+    ('noite', 'Turno da noite'),
+]
+
+
+# nome do cadastro; sem ele, o nome de usuário
+def nome_de(usuario):
+    return usuario.first_name or usuario.username
+
+
 class Perfil(models.Model):
     PAPEL_CHOICES = [
         ('gestor', 'Gestor'),
@@ -32,7 +39,7 @@ class Perfil(models.Model):
 
     @property
     def nome(self):
-        return self.usuario.first_name or self.usuario.username
+        return nome_de(self.usuario)
 
     @property
     def iniciais(self):
@@ -48,6 +55,7 @@ class Perfil(models.Model):
         Mercado, on_delete=models.CASCADE, related_name='perfis'
     )
     papel = models.CharField(max_length=20, choices=PAPEL_CHOICES)
+    turno = models.CharField(max_length=10, choices=TURNO_CHOICES, blank=True)  # vazio = sem turno
 
     def __str__(self):
         return f'{self.usuario} ({self.get_papel_display()}) - {self.mercado}'
@@ -76,16 +84,10 @@ class Notificacao(models.Model):
         ]),
     ]
 
-    ## repensar...
-    PUBLICO_CHOICES = [
-        ('todos', 'Toda a equipe'),
-        ('manha', 'Turno da manhã'),
-        ('tarde', 'Turno da tarde'),
-        ('noite', 'Turno da noite'),
-    ]
+    PUBLICO_CHOICES = [('todos', 'Toda a equipe'), *TURNO_CHOICES]
 
     tipo = models.CharField(max_length=20, choices=TIPO_CHOICES)
-    titulo = models.CharField(max_length=120)
+    titulo = models.CharField(max_length=250)
     mensagem = models.TextField()
     criada_em = models.DateTimeField(auto_now_add=True)
     lida_por = models.ManyToManyField(
@@ -96,15 +98,15 @@ class Notificacao(models.Model):
 
     # origem
     produto = models.ForeignKey(
-        Produto, null=True, blank=True, on_delete=models.CASCADE, related_name='notificacoes'
+        'estoque.Produto', null=True, blank=True, on_delete=models.CASCADE, related_name='notificacoes'
     )
 
     lote = models.ForeignKey(
-        Lote, null=True, blank=True, on_delete=models.CASCADE, related_name='notificacoes'
+        'estoque.Lote', null=True, blank=True, on_delete=models.CASCADE, related_name='notificacoes'
     )    
 
     tarefa = models.ForeignKey(
-        Tarefa, null=True, blank=True, on_delete=models.CASCADE, related_name='notificacoes'
+        'funcionarios.Tarefa', null=True, blank=True, on_delete=models.CASCADE, related_name='notificacoes'
     )
 
     # enviado para:
@@ -120,7 +122,7 @@ class Notificacao(models.Model):
     )
     mercado = models.ForeignKey(                                  
         Mercado, on_delete=models.CASCADE,
-        null=True, blank=True, related_name='notificacoes',
+        related_name='notificacoes',
     )
     class Meta:
         ordering = ['-criada_em']

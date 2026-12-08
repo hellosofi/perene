@@ -3,25 +3,22 @@
 Usado pela Visão geral e pelo Pepe, para os dois mostrarem os mesmos números.
 """
 from django.urls import reverse
-from django.utils import timezone
 
-from estoque.models import Lote, Produto
+from estoque.models import Produto
 from funcionarios.models import Tarefa
 
 
 def situacao_do_mercado(mercado):
-    agora = timezone.localtime()
-
     produtos = list(Produto.objects.filter(mercado=mercado).prefetch_related('lotes'))
-    lotes = list(Lote.objects.filter(produto__mercado=mercado).select_related('produto'))
+    # usa os lotes que já vieram com os produtos, sem buscar de novo
+    lotes = [lote for produto in produtos for lote in produto.lotes.all()]
     criticos = [l for l in lotes if l.situacao == 'critico']
     atencao = [l for l in lotes if l.situacao == 'atencao']
-    abaixo_minimo = [p for p in produtos if p.estoque_minimo and p.quantidade_total < p.estoque_minimo]
+    abaixo_minimo = [p for p in produtos if p.abaixo_do_minimo]
 
-    tarefas = list(Tarefa.objects.filter(mercado=mercado).select_related('responsavel__usuario').order_by('horario'))
+    tarefas = list(Tarefa.objects.filter(mercado=mercado).de_hoje().select_related('responsavel__usuario'))
     pendentes = [t for t in tarefas if not t.concluida]
-    # sem campo de data, "atrasada" = horário de hoje já passou e não foi feita
-    atrasadas = [t for t in pendentes if t.horario and t.horario < agora.time()]
+    atrasadas = [t for t in pendentes if t.atrasada]
 
     prioridades = []
     if criticos:
@@ -42,14 +39,14 @@ def situacao_do_mercado(mercado):
         prioridades.append({
             'tom': 'atencao', 'icone': 'icon-box',
             'titulo': f'{p.nome} abaixo do mínimo',
-            'texto': f'Restam {p.quantidade_total} {p.unidade or "un."} · mínimo {p.estoque_minimo}',
+            'texto': f'Restam {p.quantidade_para_vender} {p.unidade or "un."} · mínimo {p.estoque_minimo}',
             'acao': 'Registrar lote', 'url': reverse('adicionar_lote', args=[p.id]),
         })
     if atrasadas:
         prioridades.append({
             'tom': 'equipe', 'icone': 'icon-clock',
             'titulo': f'{len(atrasadas)} tarefa(s) atrasada(s)',
-            'texto': 'Passaram do horário e não foram concluídas.',
+            'texto': 'Passaram do prazo e não foram concluídas.',
             'acao': 'Ver tarefas', 'url': reverse('funcionarios'),
         })
 

@@ -14,7 +14,7 @@
 <div class="visao">
 
     <header>
-        <h1>{{ saudacao }}, {{ user.first_name|default:user.username }}</h1>
+        <h1>{{ saudacao }}, {{ user.perfil.nome }}</h1>
         <p class="visao__subtitulo">{% now "l, j \d\e F" %} · veja o que precisa de atenção hoje.</p>
     </header>
 
@@ -40,7 +40,7 @@
                     <span class="indicador__numero">{{ criticos }}</span>
                     <span class="etiqueta etiqueta--critico">Crítico</span>
                 </div>
-                <span class="indicador__detalhe">Tire da prateleira e registre a perda ou a doação.</span>
+                <span class="indicador__detalhe">Tire da prateleira e não doe.</span>
             </div>
 
             <div class="indicador indicador--amarelo">
@@ -105,7 +105,7 @@
                 <span class="casca__avatar" aria-hidden="true">{{ t.responsavel.iniciais|default:"—" }}</span>
                 <span>
                     <span class="tarefas-equipe__nome">{{ t.titulo }}</span>
-                    <span class="tarefas-equipe__hora">{% if t.horario %}até {{ t.horario|time:"H:i" }}{% else %}sem horário{% endif %}</span>
+                    <span class="tarefas-equipe__hora">{{ t.prazo }}</span>
                 </span>
             </div>
             {% empty %}

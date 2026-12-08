@@ -29,18 +29,18 @@ ENVIRONMENT = os.getenv('ENVIRONMENT')
 
 if ENVIRONMENT == 'development':
 	DEBUG = True
+	ALLOWED_HOSTS = ['*']  # no computador, aceita qualquer endereço (ex.: abrir pelo celular)
 else:
 	DEBUG = False
-	
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '*']
+	ALLOWED_HOSTS = ['perene.onrender.com', 'localhost', '127.0.0.1']  # se o endereço do site mudar, troque aqui
 
 
 # Application definition
 
 INSTALLED_APPS = [
     'perene',
-    'estoque', # <------
-    'funcionarios', # <--------
+    'estoque',
+    'funcionarios',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',

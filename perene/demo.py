@@ -1,7 +1,7 @@
 """Descubra: o mercado de teste que o visitante explora sem criar conta.
 
 Cada visita ganha uma conta temporária e uma cópia só dela do Mercadinho do Pepe.
-As falas ficam em pepe.py (CHEGADA e FALAS_DEMO).
+As falas ficam em pepe/falas.py (CHEGADA e FALAS_DEMO).
 """
 import secrets
 from datetime import time, timedelta
@@ -13,7 +13,9 @@ from django.utils import timezone
 from estoque.models import Lote, Produto
 from funcionarios.models import Tarefa
 
+from .avisos import atualizar_avisos
 from .models import Mercado, Notificacao, Perfil
+from .pepe.falas import CHEGADA
 
 NOME = 'Mercadinho do Pepe'
 DURACAO = timedelta(hours=24)
@@ -30,7 +32,7 @@ PRODUTOS = {
     'Feijão carioca 1 kg': ('Mercearia', 'un.', 10, [(35, 150, 'Corredor 1')]),
 }
 
-# O que pode chegar no teste. A chave é a mesma das falas em pepe.CHEGADA.
+# O que pode chegar no teste. A chave é a mesma das falas em CHEGADA.
 MODELOS = {
     'ok': {'rotulo': 'Tudo certo', 'icone': 'icon-check', 'produto': 'Leite integral 1 L',
            'quantidade': 24, 'dias': 60, 'local': 'Corredor 2', 'avariado': False},
@@ -47,12 +49,12 @@ def validade_em(dias):
     return timezone.localdate() + timedelta(days=dias)
 
 
-def criar_pessoa(mercado, nome, papel):
+def criar_pessoa(mercado, nome, papel, turno=''):
     """Conta sem senha e sem acesso ao admin, diferente do gestor de verdade."""
     usuario = get_user_model().objects.create_user(
         username=f'demo-{secrets.token_hex(8)}', first_name=nome,
     )
-    return Perfil.objects.create(usuario=usuario, mercado=mercado, papel=papel)
+    return Perfil.objects.create(usuario=usuario, mercado=mercado, papel=papel, turno=turno)
 
 
 @transaction.atomic
@@ -62,15 +64,13 @@ def criar_demo():
 
     mercado = Mercado.objects.create(nome=NOME, cidade='Recife', demo=True)
     gestor = criar_pessoa(mercado, 'Visitante', 'gestor')
-    ana = criar_pessoa(mercado, 'Ana Souza', 'funcionario')
-    caio = criar_pessoa(mercado, 'Caio Lima', 'funcionario')
+    ana = criar_pessoa(mercado, 'Ana Souza', 'funcionario', 'manha')
+    caio = criar_pessoa(mercado, 'Caio Lima', 'funcionario', 'tarde')
 
-    produtos = {}
     for nome, (categoria, unidade, minimo, lotes) in PRODUTOS.items():
         produto = Produto.objects.create(
             mercado=mercado, nome=nome, categoria=categoria, unidade=unidade, estoque_minimo=minimo,
         )
-        produtos[nome] = produto
         for quantidade, dias, local in lotes:
             Lote.objects.create(
                 produto=produto, quantidade=quantidade, validade=validade_em(dias), local=local,
@@ -87,10 +87,7 @@ def criar_demo():
             horario=horario, concluida=concluida,
         )
 
-    Notificacao.objects.create(
-        mercado=mercado, tipo='low_stock', produto=produtos['Arroz branco 5 kg'],
-        titulo='Arroz branco 5 kg está acabando', mensagem='Restam 6 un. O mínimo é 15.',
-    )
+    atualizar_avisos(mercado)
     Notificacao.objects.create(
         mercado=mercado, tipo='comunicado', autor=gestor.usuario,
         titulo='Comunicado de Visitante', mensagem='Hoje chega mercadoria. Confiram a validade de tudo!',
@@ -123,7 +120,21 @@ def registrar_chegada(mercado, chave):
     modelo = MODELOS[chave]
     # a pessoa pode ter criado outro produto com o mesmo nome: vale o primeiro
     produto = Produto.objects.filter(mercado=mercado, nome=modelo['produto']).order_by('pk').first()
-    return Lote.objects.create(
+    lote = Lote.objects.create(
         produto=produto, quantidade=modelo['quantidade'], validade=validade_em(modelo['dias']),
         local=modelo['local'], avariado=modelo['avariado'],
     )
+    atualizar_avisos(mercado)
+    return lote
+
+
+# o lote que acabou de chegar e a fala do pepe, para a tela de estoque
+def lote_que_chegou(request):
+    chegada = request.session.pop('chegada', None)  # mostra uma vez só
+    if not chegada:
+        return {}
+
+    explicacao = CHEGADA['modelos'][chegada['modelo']]['explicacao']
+    if request.user.perfil.papel == 'funcionario':
+        explicacao += ' ' + CHEGADA['equipe']
+    return {'chegou': chegada['lote'], 'chegada_explicacao': explicacao}

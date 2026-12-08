@@ -18,7 +18,7 @@ from perene.fabricas import (
 )
 
 from .forms import LoteForm, ProdutoForm
-from .models import Lote, Produto
+from .models import Baixa, Lote, Produto
 
 
 
@@ -27,7 +27,7 @@ from .models import Lote, Produto
 
 class SituacaoLoteTests(TestCase):
     def setUp(self):
-        self.produto = Produto.objects.create(nome='Leite')
+        self.produto = criar_produto()
         self.hoje = timezone.localdate()
 
     def criar_lote(self, **campos):
@@ -154,31 +154,39 @@ class ProdutoModelTests(BaseTeste):
         criar_lote(self.produto, validade=dias_a_partir_de_hoje(-3))
         self.assertEqual(self.produto.situacao, 'critico')
 
-    # def test_status_label_conhecido(self):
-    #     self.produto.status = 'low_stock'
-    #     self.assertEqual(self.produto.status_label, 'Estoque baixo')
-
-    # def test_status_label_desconhecido_devolve_o_proprio_valor(self):
-    #     self.produto.status = 'inventado'
-    #     self.assertEqual(self.produto.status_label, 'inventado')
-
-    # def test_status_css_conhecido(self):
-    #     self.produto.status = 'damaged'
-    #     self.assertEqual(self.produto.status_css, 'etiqueta-danificado')
-
-    # def test_status_css_desconhecido_fica_vazio(self):
-    #     self.produto.status = 'inventado'
-    #     self.assertEqual(self.produto.status_css, '')
-
-    # def test_tudo_certo_nao_tem_ocorrencia(self):
-    #     self.assertFalse(self.produto.tem_ocorrencia)
-
-    # def test_outro_status_tem_ocorrencia(self):
-    #     self.produto.status = 'surplus'
-    #     self.assertTrue(self.produto.tem_ocorrencia)
-
     def test_valores_padrao_do_produto(self):
         self.assertEqual((self.produto.estoque_minimo, self.produto.dias_alerta), (0, 7))
+
+
+class EstoqueMinimoTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.produto = criar_produto(self.mercado, nome='Leite', estoque_minimo=5)
+
+    def test_lote_vencido_ou_avariado_nao_conta(self):
+        criar_lote(self.produto, quantidade=10, validade=dias_a_partir_de_hoje(-1))
+        criar_lote(self.produto, quantidade=10, avariado=True)
+        self.assertEqual(self.produto.quantidade_total, 20)
+        self.assertEqual(self.produto.quantidade_para_vender, 0)
+        self.assertTrue(self.produto.abaixo_do_minimo)
+
+    def test_lote_que_vence_hoje_ainda_conta(self):
+        criar_lote(self.produto, quantidade=5, validade=dias_a_partir_de_hoje(0))
+        self.assertFalse(self.produto.abaixo_do_minimo)
+
+    def test_lote_bom_fica_em_atencao_quando_o_resto_venceu(self):
+        criar_lote(self.produto, quantidade=10, validade=dias_a_partir_de_hoje(-1))
+        bom = criar_lote(self.produto, quantidade=2, validade=dias_a_partir_de_hoje(90))
+        self.assertEqual(bom.situacao, 'atencao')
+
+    def test_telas_e_pepe_mostram_o_produto_em_falta(self):
+        criar_lote(self.produto, quantidade=10, validade=dias_a_partir_de_hoje(-1))
+        self.client.force_login(criar_gestor(self.mercado))
+        self.assertContains(self.client.get(reverse('visao_geral')), 'Restam 0 un. · mínimo 5')
+        self.assertContains(
+            self.client.get(reverse('detalhe_produto', args=[self.produto.pk])), 'abaixo do mínimo · 0 para vender')
+        itens = self.client.get(reverse('pepe_resposta', args=['repor'])).json()['itens']
+        self.assertEqual(itens[0]['texto'], 'Restam 0 un. · mínimo 5')
 
 
 class LoteModelTests(BaseTeste):
@@ -282,7 +290,7 @@ class ListaProdutosViewTests(BaseTeste):
 
     def test_estoque_vazio_mostra_zeros(self):
         contexto = self.client.get(self.url).context
-        self.assertEqual((contexto['total'], contexto['atencao'], contexto['pct_saudavel']), (0, 0, 0))
+        self.assertEqual((contexto['total'], contexto['atencao']), (0, 0))
 
     def test_contadores_com_um_produto_saudavel_e_um_critico(self):
         saudavel = criar_produto(self.mercado, nome='Arroz')
@@ -290,7 +298,7 @@ class ListaProdutosViewTests(BaseTeste):
         vencido = criar_produto(self.mercado, nome='Leite')
         criar_lote(vencido, validade=dias_a_partir_de_hoje(-2))
         contexto = self.client.get(self.url).context
-        self.assertEqual((contexto['total'], contexto['atencao'], contexto['pct_saudavel']), (2, 1, 50.0))
+        self.assertEqual((contexto['total'], contexto['atencao']), (2, 1))
 
     def test_lotes_sao_agrupados_por_situacao(self):
         produto = criar_produto(self.mercado)
@@ -402,6 +410,22 @@ class IsolamentoEntreMercadosTests(BaseTeste):
         self.assertEqual(self.produto_alheio.lotes.count(), 1)
 
 
+class LoteAvariadoNaoSeDoaTests(BaseTeste):
+    def setUp(self):
+        mercado = criar_mercado()
+        self.client.force_login(criar_gestor(mercado))
+        self.produto = criar_produto(mercado)
+        criar_lote(self.produto, avariado=True)
+
+    def test_pagina_do_produto(self):
+        resposta = self.client.get(reverse('detalhe_produto', args=[self.produto.pk]))
+        self.assertContains(resposta, 'está avariado. Retire da venda e não doe.')
+        self.assertNotContains(resposta, 'para doar')
+
+    def test_visao_geral(self):
+        self.assertContains(self.client.get(reverse('visao_geral')), 'Tire da prateleira e não doe.')
+
+
 class AdicionarProdutoViewTests(BaseTeste):
     DADOS = {
         'nome': 'Iogurte natural', 'codigo': '7891', 'categoria': 'Frios',
@@ -490,3 +514,120 @@ class AdicionarLoteViewTests(BaseTeste):
         outro = criar_produto(self.mercado, nome='Outro')
         self.client.post(self.url, {**self.DADOS, 'produto': outro.pk})
         self.assertEqual(outro.lotes.count(), 0)
+
+
+class EditarLoteTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.client.force_login(criar_funcionario(self.mercado))
+        self.lote = criar_lote(criar_produto(self.mercado), validade=date(2030, 5, 20))
+        self.url = reverse('editar_lote', args=[self.lote.pk])
+
+    def test_abre_com_os_dados_do_lote(self):
+        # o campo de data do navegador só aceita ano-mês-dia
+        self.assertContains(self.client.get(self.url), 'value="2030-05-20"')
+
+    def test_salva_e_volta_para_o_produto(self):
+        dados = {'quantidade': 7, 'validade': '2030-06-01', 'local': 'Balcão', 'observacao': '', 'avariado': 'on'}
+        resposta = self.client.post(self.url, dados)
+        self.assertRedirects(resposta, reverse('detalhe_produto', args=[self.lote.produto_id]))
+        self.lote.refresh_from_db()
+        self.assertEqual((self.lote.quantidade, self.lote.local, self.lote.avariado), (7, 'Balcão', True))
+
+    def test_quantidade_zero_e_recusada(self):
+        resposta = self.client.post(self.url, {'quantidade': 0, 'local': 'Balcão'})
+        self.assertIn('quantidade', resposta.context['form'].errors)
+
+    def test_lote_de_outro_mercado_da_404(self):
+        alheio = criar_lote(criar_produto(criar_mercado('Outro')))
+        for rota in ('editar_lote', 'dar_baixa'):
+            self.assertEqual(self.client.get(reverse(rota, args=[alheio.pk])).status_code, 404)
+
+
+class DarBaixaTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.funcionario = criar_funcionario(self.mercado)
+        self.client.force_login(self.funcionario)
+        self.produto = criar_produto(self.mercado)
+        self.lote = criar_lote(self.produto, quantidade=10)
+        self.url = reverse('dar_baixa', args=[self.lote.pk])
+
+    def baixar(self, quantidade, motivo='vendido'):
+        return self.client.post(self.url, {'quantidade': quantidade, 'motivo': motivo})
+
+    def test_tira_so_uma_parte(self):
+        self.baixar(4)
+        self.assertEqual(self.produto.lotes.get().quantidade, 6)
+
+    def test_guarda_quem_fez_e_o_motivo(self):
+        self.baixar(4, 'avariado')
+        baixa = Baixa.objects.get()
+        self.assertEqual((baixa.quantidade, baixa.motivo, baixa.autor), (4, 'avariado', self.funcionario))
+
+    def test_lote_que_acabou_some_mas_conta_como_registrado(self):
+        self.assertRedirects(self.baixar(10), reverse('detalhe_produto', args=[self.produto.pk]))
+        self.assertEqual(self.client.get(reverse('lista_produtos')).context['lotes'], [])
+        self.assertEqual(self.produto.situacao, 'sem_lotes')
+        self.assertEqual(self.client.get(reverse('visao_geral')).context['registrados_mes'], 1)
+        self.assertEqual(self.baixar(1).status_code, 404)
+
+    def test_nao_tira_mais_do_que_tem_nem_zero(self):
+        for quantidade in (11, 0, ''):
+            with self.subTest(quantidade):
+                self.assertIn('quantidade', self.baixar(quantidade).context['form'].errors)
+        self.assertEqual(self.produto.lotes.get().quantidade, 10)
+
+    def test_sugere_o_motivo(self):
+        casos = [({}, 'vendido'), ({'avariado': True}, 'avariado'), ({'validade': dias_a_partir_de_hoje(-1)}, 'vencido')]
+        for campos, motivo in casos:
+            with self.subTest(motivo):
+                lote = criar_lote(self.produto, **campos)
+                resposta = self.client.get(reverse('dar_baixa', args=[lote.pk]))
+                self.assertEqual(resposta.context['form'].initial['motivo'], motivo)
+
+    def test_apagar_o_mercado_apaga_tambem_o_lote_que_acabou(self):
+        self.baixar(10)
+        self.mercado.delete()
+        self.assertEqual((Lote.todos.count(), Baixa.objects.count()), (0, 0))
+
+
+class PreviaDoLoteTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.produto = criar_produto(self.mercado, estoque_minimo=20, dias_alerta=7)
+        self.client.force_login(criar_funcionario(self.mercado))
+
+    def previa(self, produto=None, **campos):
+        return self.client.get(reverse('previa_lote', args=[(produto or self.produto).pk]), campos)
+
+    def situacao(self, **campos):
+        return self.previa(**campos).json().get('situacao')
+
+    def test_usa_a_mesma_regra_do_lote(self):
+        longe, perto, passou = (dias_a_partir_de_hoje(d) for d in (90, 3, -1))
+        self.assertEqual(self.situacao(quantidade=20, validade=longe), 'ok')
+        self.assertEqual(self.situacao(quantidade=20, validade=perto), 'atencao')
+        self.assertEqual(self.situacao(quantidade=20, validade=passou), 'critico')
+        self.assertEqual(self.situacao(quantidade=20, avariado='on'), 'critico')
+
+    def test_olha_o_estoque_minimo_com_os_outros_lotes(self):
+        self.assertEqual(self.situacao(quantidade=10), 'atencao')
+        criar_lote(self.produto, quantidade=10)
+        self.assertEqual(self.situacao(quantidade=10), 'ok')
+
+    def test_ao_editar_nao_soma_o_lote_antigo(self):
+        lote = criar_lote(self.produto, quantidade=15)
+        self.assertEqual(self.situacao(quantidade=10, lote=lote.pk), 'atencao')
+
+    def test_sem_quantidade_ou_com_data_invalida_nao_responde(self):
+        self.assertIsNone(self.situacao(quantidade=''))
+        self.assertIsNone(self.situacao(quantidade=20, validade='abc'))
+
+    def test_mostra_o_texto_e_nao_grava_nada(self):
+        self.assertEqual(self.previa(quantidade=20).json()['texto'], 'Tudo certo · sem validade')
+        self.assertFalse(Lote.todos.exists())
+
+    def test_nao_abre_produto_de_outro_mercado(self):
+        alheio = criar_produto(criar_mercado('Outro'))
+        self.assertEqual(self.previa(alheio, quantidade=1).status_code, 404)

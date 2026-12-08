@@ -11,7 +11,7 @@ from estoque.models import Lote, Produto
 from . import demo
 from .fabricas import BaseTeste, criar_funcionario, criar_gestor, criar_mercado
 from .models import Mercado
-from .pepe import CHEGADA, DICAS, FALAS_DEMO
+from .pepe.falas import CHEGADA, DICAS, FALAS_DEMO
 
 User = get_user_model()
 

@@ -21,6 +21,10 @@
     line-height: var(--altura-linha);
 }
 
+.etiqueta[hidden] {
+    display: none;
+}
+
 .etiqueta--ok {
     background: var(--situacao-ok-fundo);
     color: var(--situacao-ok-texto);
