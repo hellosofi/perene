@@ -673,8 +673,6 @@ class ProtecaoDeAcessoTests(BaseTeste):
 
 
 class ContaSemMercadoTests(BaseTeste):
-    """Quem não tem perfil não usa o app, e nada é criado sem mercado."""
-
     TELAS = ['visao_geral', 'lista_produtos', 'adicionar_produto', 'notificacoes', 'funcionarios', 'minhas_tarefas']
 
     def test_administrador_vai_para_o_admin(self):

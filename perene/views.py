@@ -220,6 +220,7 @@ def enviar_comunicado(request):
 
 from django.utils import timezone
 
+from estoque.models import Lote
 from .situacao import situacao_do_mercado
 
 
@@ -241,8 +242,11 @@ def visao_geral(request):
     com_lotes = [p for p in situacao['produtos'] if p.situacao != 'sem_lotes']
     em_dia = [p for p in com_lotes if p.situacao == 'ok']
     pct_em_dia = round(len(em_dia) / len(com_lotes) * 100) if com_lotes else 0
-    registrados_mes = [l for l in situacao['lotes']
-                       if l.criado_em.year == agora.year and l.criado_em.month == agora.month]
+    # conta também os lotes que já acabaram
+    registrados_mes = Lote.todos.filter(
+        produto__mercado=mercado_do_usuario(request.user),
+        criado_em__year=agora.year, criado_em__month=agora.month,
+    ).count()
 
     return render(request, 'visao_geral.html', {
         'saudacao': saudacao(),
@@ -252,7 +256,7 @@ def visao_geral(request):
         'criticos': len(situacao['criticos']),
         'atencao': len(situacao['atencao']),
         'abaixo_minimo': len(situacao['abaixo_minimo']),
-        'registrados_mes': len(registrados_mes),
+        'registrados_mes': registrados_mes,
         'prioridades': situacao['prioridades'],
         'tarefas_total': len(situacao['tarefas']),
         'tarefas_feitas': len(situacao['tarefas']) - len(situacao['pendentes']),

@@ -2,6 +2,8 @@ from django.shortcuts import render
 
 # Create your views here.
 
+from django.contrib import messages
+from django.db import transaction
 from django.db.models import Q, F
 from django.shortcuts import render, redirect
 from django.urls import reverse
@@ -132,7 +134,7 @@ def adicionar_produto(request):
     return render(request, 'estoque/lista_produtos.html', contexto)
 
 from django.shortcuts import get_object_or_404
-from .forms import LoteForm, ProdutoForm
+from .forms import BaixaForm, LoteForm, ProdutoForm
 
 @mercado_required
 def adicionar_lote(request, produto_id):
@@ -149,6 +151,52 @@ def adicionar_lote(request, produto_id):
         lote.save()
         return redirect('lista_produtos')
     return render(request, 'estoque/adicionar_lote.html', {'form': form, 'produto': produto})
+
+
+@mercado_required
+def editar_lote(request, lote_id):
+    lote = get_object_or_404(Lote, pk=lote_id, produto__mercado=mercado_do_usuario(request.user))
+    form = LoteForm(request.POST or None, instance=lote)
+    if form.is_valid():
+        form.save()
+        messages.success(request, 'Lote atualizado.')
+        return redirect('detalhe_produto', lote.produto_id)
+    # mesma tela do registrar lote
+    return render(request, 'estoque/adicionar_lote.html', {
+        'form': form, 'produto': lote.produto, 'editando': True, 'pagina_atual': 'inventario',
+    })
+
+
+@mercado_required
+@transaction.atomic  # salva a baixa e o desconto juntos
+def dar_baixa(request, lote_id):
+    lote = get_object_or_404(
+        Lote.objects.select_for_update(),  # duas pessoas não descontam ao mesmo tempo
+        pk=lote_id, produto__mercado=mercado_do_usuario(request.user),
+    )
+
+    # sugere o motivo pela situação do lote
+    motivo = 'vendido'
+    if lote.avariado:
+        motivo = 'avariado'
+    elif not lote.pode_vender:
+        motivo = 'vencido'
+
+    form = BaixaForm(
+        request.POST or None, lote=lote, initial={'quantidade': lote.quantidade, 'motivo': motivo},
+    )
+    if form.is_valid():
+        baixa = form.save(commit=False)
+        baixa.lote = lote
+        baixa.autor = request.user
+        baixa.save()
+        lote.quantidade -= baixa.quantidade
+        lote.save()
+        messages.success(request, 'Baixa registrada.')
+        return redirect('detalhe_produto', lote.produto_id)
+    return render(request, 'estoque/dar_baixa.html', {
+        'form': form, 'lote': lote, 'produto': lote.produto, 'pagina_atual': 'inventario',
+    })
 
 
 @mercado_required

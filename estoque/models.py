@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Sum
 
@@ -60,14 +62,23 @@ class Produto(models.Model):
         return SITUACOES[self.situacao]
 
 
+# esconde os lotes que já acabaram
+class LotesEmEstoque(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(quantidade__gt=0)
+
+
 class Lote(models.Model):
     produto = models.ForeignKey(Produto, on_delete=models.CASCADE, related_name='lotes')
-    quantidade = models.PositiveIntegerField()
+    quantidade = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     validade = models.DateField(null=True, blank=True)
     local = models.CharField(max_length=100)
     observacao = models.TextField(blank=True)
     avariado = models.BooleanField(default=False)
     criado_em = models.DateTimeField(auto_now_add=True)
+
+    objects = LotesEmEstoque()
+    todos = models.Manager()  # inclui os que acabaram
 
     def __str__(self):
         return f'{self.produto.nome}: {self.quantidade} ({self.local})'
@@ -110,3 +121,27 @@ class Lote(models.Model):
         if dias == 0:
             return 'vence hoje'
         return f'vence em {dias} dia(s)'
+
+
+# registro do que saiu do lote
+class Baixa(models.Model):
+    MOTIVO_CHOICES = [
+        ('vendido', 'Vendido'),
+        ('vencido', 'Venceu'),
+        ('avariado', 'Avariado'),
+        ('outro', 'Outro motivo'),
+    ]
+
+    lote = models.ForeignKey(Lote, on_delete=models.CASCADE, related_name='baixas')
+    quantidade = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    motivo = models.CharField(max_length=20, choices=MOTIVO_CHOICES)
+    autor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='baixas'
+    )
+    criada_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-criada_em']
+
+    def __str__(self):
+        return f'{self.lote.produto.nome}: -{self.quantidade} ({self.get_motivo_display()})'

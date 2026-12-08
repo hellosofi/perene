@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block titulo %}Registrar lote — Perene{% endblock %}
-{% block titulo_pagina %}Registrar lote{% endblock %}
+{% block titulo %}{% if editando %}Editar{% else %}Registrar{% endif %} lote — Perene{% endblock %}
 
 {% block estilos %}
 <link rel="stylesheet" href="{% static 'css/componentes/campo.css' %}">
@@ -19,11 +18,11 @@
         <nav class="registrar-lote__trilha" aria-label="Caminho">
             <a href="{% url 'lista_produtos' %}">← Estoque</a>
             <span>/</span>
-            <span>Registrar lote</span>
+            <span>{% if editando %}Editar{% else %}Registrar{% endif %} lote</span>
         </nav>
 
         <div>
-            <h1 class="registrar-lote__titulo">Registrar lote</h1>
+            <h1 class="registrar-lote__titulo">{% if editando %}Editar{% else %}Registrar{% endif %} lote</h1>
             <p class="registrar-lote__subtitulo">
                 Lote de <strong>{{ produto.nome }}</strong>. Preencha o que está na etiqueta da caixa.
             </p>
@@ -57,7 +56,7 @@
         </label>
 
         <div class="formulario__acoes">
-            <a href="{% url 'lista_produtos' %}" class="botao botao--contorno">Cancelar</a>
+            <a href="{% if editando %}{% url 'detalhe_produto' produto.id %}{% else %}{% url 'lista_produtos' %}{% endif %}" class="botao botao--contorno">Cancelar</a>
             <button type="submit" class="botao">Salvar lote</button>
         </div>
     </form>

@@ -1,8 +1,8 @@
 from django.db import migrations
 
 
+# o que está sem mercado vai para um mercado próprio, nada é apagado
 def adotar(apps, schema_editor):
-    """O que está sem mercado vai para um mercado próprio. Nada é apagado."""
     modelos = [
         apps.get_model('estoque', 'Produto'),
         apps.get_model('funcionarios', 'Tarefa'),

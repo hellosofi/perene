@@ -74,6 +74,7 @@
             <span>Local</span>
             <span>Observação</span>
             <span>Situação</span>
+            <span>Ações</span>
         </div>
 
         {% for lote in lotes %}
@@ -90,6 +91,10 @@
             <span class="lotes-produto__so-desktop">{{ lote.local }}</span>
             <span class="lotes-produto__so-desktop">{{ lote.observacao|default:"—" }}</span>
             <span><span class="etiqueta etiqueta--{{ lote.situacao }}">{{ lote.situacao_label }}</span></span>
+            <span class="lotes-produto__acoes">
+                <a href="{% url 'editar_lote' lote.id %}" aria-label="Editar o lote {{ lote.id }}">Editar</a>
+                <a href="{% url 'dar_baixa' lote.id %}" aria-label="Dar baixa no lote {{ lote.id }}">Dar baixa</a>
+            </span>
         </div>
         {% empty %}
         <p class="lotes-produto__vazio">Este produto ainda não tem lotes.</p>

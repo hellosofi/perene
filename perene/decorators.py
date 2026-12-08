@@ -14,8 +14,8 @@ def eh_gestor(user):
     return perfil is not None and perfil.papel == 'gestor'
 
 
+# só passa quem tem mercado; admin sem perfil vai para o admin
 def mercado_required(view):
-    """Deixa passar só quem tem mercado. O administrador sem perfil vai para o admin."""
     @wraps(view)
     @login_required
     def protegida(request, *args, **kwargs):
