@@ -13,7 +13,7 @@ from django.utils import timezone
 from .models import Lote, Produto, SITUACOES, somar_para_vender
 from perene.avisos import atualizar_avisos
 from perene.decorators import mercado_required
-from perene.pepe.falas import CHEGADA
+from perene.demo import lote_que_chegou
 from perene.utils import em_demo, mercado_do_usuario
 
 
@@ -102,17 +102,10 @@ def contexto_lista(request):
 
 @mercado_required  # requer login e mercado
 def lista_produtos(request):
-    contexto = contexto_lista(request)
-
-    # modo teste: o lote que acabou de chegar (ver chegada_lote em perene/views/descubra.py)
-    chegada = request.session.pop('chegada', None)
-    if chegada:
-        contexto['chegou'] = chegada['lote']
-        contexto['chegada_explicacao'] = CHEGADA['modelos'][chegada['modelo']]['explicacao']
-        if request.user.perfil.papel == 'funcionario':
-            contexto['chegada_explicacao'] += ' ' + CHEGADA['equipe']
-
+    # o segundo só traz algo no modo teste
+    contexto = {**contexto_lista(request), **lote_que_chegou(request)}
     return render(request, 'estoque/lista_produtos.html', contexto)
+
 
 @mercado_required
 def adicionar_produto(request):

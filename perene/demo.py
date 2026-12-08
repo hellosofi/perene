@@ -15,6 +15,7 @@ from funcionarios.models import Tarefa
 
 from .avisos import atualizar_avisos
 from .models import Mercado, Notificacao, Perfil
+from .pepe.falas import CHEGADA
 
 NOME = 'Mercadinho do Pepe'
 DURACAO = timedelta(hours=24)
@@ -31,7 +32,7 @@ PRODUTOS = {
     'Feijão carioca 1 kg': ('Mercearia', 'un.', 10, [(35, 150, 'Corredor 1')]),
 }
 
-# O que pode chegar no teste. A chave é a mesma das falas em pepe.CHEGADA.
+# O que pode chegar no teste. A chave é a mesma das falas em CHEGADA.
 MODELOS = {
     'ok': {'rotulo': 'Tudo certo', 'icone': 'icon-check', 'produto': 'Leite integral 1 L',
            'quantidade': 24, 'dias': 60, 'local': 'Corredor 2', 'avariado': False},
@@ -125,3 +126,15 @@ def registrar_chegada(mercado, chave):
     )
     atualizar_avisos(mercado)
     return lote
+
+
+# o lote que acabou de chegar e a fala do pepe, para a tela de estoque
+def lote_que_chegou(request):
+    chegada = request.session.pop('chegada', None)  # mostra uma vez só
+    if not chegada:
+        return {}
+
+    explicacao = CHEGADA['modelos'][chegada['modelo']]['explicacao']
+    if request.user.perfil.papel == 'funcionario':
+        explicacao += ' ' + CHEGADA['equipe']
+    return {'chegou': chegada['lote'], 'chegada_explicacao': explicacao}
