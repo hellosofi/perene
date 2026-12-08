@@ -1,4 +1,4 @@
-# descubra: modo teste, sem conta (dados em perene/demo.py, falas em perene/pepe.py)
+# descubra: modo teste, sem conta (dados em perene/demo.py, falas em perene/pepe/falas.py)
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .. import demo
-from ..pepe import CHEGADA
+from ..pepe.falas import CHEGADA
 from ..utils import em_demo, mercado_do_usuario
 
 

@@ -13,7 +13,7 @@ from django.utils import timezone
 from .models import Lote, Produto, SITUACOES, somar_para_vender
 from perene.avisos import atualizar_avisos
 from perene.decorators import mercado_required
-from perene.pepe import CHEGADA
+from perene.pepe.falas import CHEGADA
 from perene.utils import em_demo, mercado_do_usuario
 
 def contexto_lista(request):

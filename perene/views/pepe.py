@@ -1,10 +1,11 @@
-# respostas do pepe no chat (falas e funções em perene/pepe.py)
+# respostas do pepe no chat (ver a pasta perene/pepe)
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
 from django.views.decorators.http import require_POST
 
 from ..context_processors import para_o_template
-from ..pepe import papel_de, perguntas_para, responder_frase
+from ..pepe.busca import responder_frase
+from ..pepe.escolhas import papel_de, perguntas_para
 
 
 # chama a função da pergunta, se ela existir e for para o papel da pessoa

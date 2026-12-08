@@ -1,5 +1,5 @@
 // Pepe, o assistente do Perene: seção da página inicial e janela do chat.
-// As falas vêm de perene/pepe.py; aqui não tem texto nenhum.
+// As falas vêm de perene/pepe/falas.py; aqui não tem texto nenhum.
 
 const pepeHome = document.querySelector('[data-pepe-home]');
 

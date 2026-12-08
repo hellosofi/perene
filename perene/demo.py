@@ -1,7 +1,7 @@
 """Descubra: o mercado de teste que o visitante explora sem criar conta.
 
 Cada visita ganha uma conta temporária e uma cópia só dela do Mercadinho do Pepe.
-As falas ficam em pepe.py (CHEGADA e FALAS_DEMO).
+As falas ficam em pepe/falas.py (CHEGADA e FALAS_DEMO).
 """
 import secrets
 from datetime import time, timedelta

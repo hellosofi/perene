@@ -30,10 +30,9 @@ from .forms import (
     LoginFuncionarioForm, LoginGestorForm,
 )
 from .models import Mercado, Notificacao, Perfil, gerar_codigo_convite
-from .pepe import (
-    DICAS, NAO_ENTENDI, PERGUNTAS, TITULO_404,
-    achar_pergunta, palavras_de, perguntas_para,
-)
+from .pepe.busca import achar_pergunta, palavras_de
+from .pepe.escolhas import perguntas_para
+from .pepe.falas import DICAS, NAO_ENTENDI, PERGUNTAS, TITULO_404
 from .utils import mercado_do_usuario
 
 User = get_user_model()
@@ -971,7 +970,7 @@ class ComunicadoPorTurnoTests(BaseTeste):
 
 
 class ListaDoPepeTests(BaseTeste):
-    """Confere os blocos de perene/pepe.py quando alguém cria uma pergunta nova."""
+    """Confere os blocos de perene/pepe/falas.py quando alguém cria uma pergunta nova."""
 
     def test_ids_nao_se_repetem(self):
         ids = [p['id'] for p in PERGUNTAS]
