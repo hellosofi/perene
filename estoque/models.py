@@ -24,7 +24,7 @@ class Produto(models.Model):
     dias_alerta = models.PositiveIntegerField(default=7)    
     mercado = models.ForeignKey(                                  
         'perene.Mercado', on_delete=models.CASCADE,
-        null=True, blank=True, related_name='produtos',
+        related_name='produtos',
     )
     def __str__(self):
         return f'[{self.codigo}] {self.nome}'

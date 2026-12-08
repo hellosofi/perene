@@ -15,7 +15,7 @@ class Tarefa(models.Model):
     concluida = models.BooleanField(default=False) # < ------------ 
     mercado = models.ForeignKey(                                  # NOVO
         'perene.Mercado', on_delete=models.CASCADE,
-        null=True, blank=True, related_name='tarefas',
+        related_name='tarefas',
     )
 
     @property

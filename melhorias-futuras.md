@@ -5,6 +5,7 @@ Mudanças e correções planejadas para o Perene.
 ## Correções
 - [ ] Corrigir a cor da bolhinha do pepe
 
+
 ## Mudanças
 
 - [ ] Aba de doação, para acompanhar e controlar o que está sendo doado
@@ -15,4 +16,5 @@ Mudanças e correções planejadas para o Perene.
 - [ ] Repensar sistema de categorias dos produtos
 - [ ] Montar lógica para alimentos perecíveis
 - [ ] Repensar separação de lotes avariados
+- [ ] Adicionar opções do que fazer com o lote avariado
 

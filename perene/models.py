@@ -120,7 +120,7 @@ class Notificacao(models.Model):
     )
     mercado = models.ForeignKey(                                  
         Mercado, on_delete=models.CASCADE,
-        null=True, blank=True, related_name='notificacoes',
+        related_name='notificacoes',
     )
     class Meta:
         ordering = ['-criada_em']

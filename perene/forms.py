@@ -9,6 +9,7 @@ from .decorators import eh_gestor
 # perfil
 from django.db import transaction
 from .models import Mercado, Perfil
+from .utils import mercado_do_usuario
 
 User = get_user_model()
 
@@ -68,6 +69,8 @@ class LoginFuncionarioForm(_ComRequest, forms.Form):
                 raise forms.ValidationError('E-mail ou senha incorretos.')
             if eh_gestor(user):
                 raise forms.ValidationError('Esta conta é de gestor. Entre pelo login de gestor.')
+            if mercado_do_usuario(user) is None:
+                raise forms.ValidationError('Esta conta não tem mercado. Peça ajuda à equipe do Perene.')
             self.user = user
         return dados
 

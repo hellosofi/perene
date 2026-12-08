@@ -139,7 +139,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.views.decorators.http import require_POST
 
-from .decorators import eh_gestor, gestor_required
+from .decorators import eh_gestor, gestor_required, mercado_required
 from .models import Notificacao
 from .utils import mercado_do_usuario
 
@@ -157,7 +157,7 @@ def notificacoes_visiveis(user):
     )
 
 
-@login_required
+@mercado_required
 def notificacoes(request):
     filtro = request.GET.get('categoria', '')
     todas = list(notificacoes_visiveis(request.user).select_related('produto', 'autor'))
@@ -182,7 +182,7 @@ def notificacoes(request):
     })
 
 
-@login_required
+@mercado_required
 @require_POST
 def marcar_notificacoes_lidas(request):
     for n in notificacoes_visiveis(request.user):
@@ -232,7 +232,7 @@ def saudacao():
     return 'Boa noite'
 
 
-@login_required
+@mercado_required
 def visao_geral(request):
     agora = timezone.localtime()
 

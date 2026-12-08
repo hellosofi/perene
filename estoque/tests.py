@@ -27,7 +27,7 @@ from .models import Lote, Produto
 
 class SituacaoLoteTests(TestCase):
     def setUp(self):
-        self.produto = Produto.objects.create(nome='Leite')
+        self.produto = criar_produto()
         self.hoje = timezone.localdate()
 
     def criar_lote(self, **campos):

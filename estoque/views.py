@@ -5,10 +5,10 @@ from django.shortcuts import render
 from django.db.models import Q, F
 from django.shortcuts import render, redirect
 from django.urls import reverse
-from django.contrib.auth.decorators import login_required
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from .models import Produto, Lote
+from perene.decorators import mercado_required
 from perene.pepe import CHEGADA
 from perene.utils import em_demo, mercado_do_usuario
 
@@ -102,7 +102,7 @@ def contexto_lista(request):
     }
     
 
-@login_required  # requer login
+@mercado_required  # requer login e mercado
 def lista_produtos(request):
     contexto = contexto_lista(request)
 
@@ -116,7 +116,7 @@ def lista_produtos(request):
 
     return render(request, 'estoque/lista_produtos.html', contexto)
 
-@login_required
+@mercado_required
 def adicionar_produto(request):
     form = ProdutoForm(request.POST or None)
     if form.is_valid():
@@ -134,7 +134,7 @@ def adicionar_produto(request):
 from django.shortcuts import get_object_or_404
 from .forms import LoteForm, ProdutoForm
 
-@login_required
+@mercado_required
 def adicionar_lote(request, produto_id):
     if em_demo(request.user):  # no modo teste, só entram os lotes prontos
         return redirect('chegada_lote')
@@ -151,7 +151,7 @@ def adicionar_lote(request, produto_id):
     return render(request, 'estoque/adicionar_lote.html', {'form': form, 'produto': produto})
 
 
-@login_required
+@mercado_required
 def detalhe_produto(request, produto_id):
     produto = get_object_or_404(                                 # 9.6
         Produto, pk=produto_id, mercado=mercado_do_usuario(request.user)

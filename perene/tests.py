@@ -10,6 +10,7 @@ from pathlib import Path
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
+from django.db import IntegrityError, transaction
 from django.test import RequestFactory, override_settings
 from django.urls import reverse
 from django.utils.html import escape
@@ -669,6 +670,37 @@ class ProtecaoDeAcessoTests(BaseTeste):
     def test_menu_do_funcionario_nao_tem_o_link_da_equipe(self):
         self.client.force_login(criar_funcionario(self.mercado))
         self.assertNotContains(self.client.get(reverse('lista_produtos')), reverse('funcionarios'))
+
+
+class ContaSemMercadoTests(BaseTeste):
+    """Quem não tem perfil não usa o app, e nada é criado sem mercado."""
+
+    TELAS = ['visao_geral', 'lista_produtos', 'adicionar_produto', 'notificacoes', 'funcionarios', 'minhas_tarefas']
+
+    def test_administrador_vai_para_o_admin(self):
+        self.client.force_login(User.objects.create_superuser(username='root', password=SENHA))
+        for rota in self.TELAS:
+            with self.subTest(rota):
+                self.assertRedirects(self.client.get(reverse(rota)), reverse('admin:index'))
+
+    def test_conta_comum_sai_e_volta_para_o_inicio(self):
+        self.client.force_login(User.objects.create_user(username='ana', password=SENHA))
+        self.assertRedirects(self.client.get(reverse('lista_produtos')), reverse('index'))
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_nao_cria_produto(self):
+        self.client.force_login(User.objects.create_superuser(username='root', password=SENHA))
+        self.client.post(reverse('adicionar_produto'), {'nome': 'Leite', 'estoque_minimo': 0, 'dias_alerta': 7})
+        self.assertEqual(Produto.objects.count(), 0)
+
+    def test_nao_entra_pelo_login_de_funcionario(self):
+        User.objects.create_user(username='ana', email='ana@x.com', password=SENHA)
+        formulario = LoginFuncionarioForm({'email': 'ana@x.com', 'senha': SENHA})
+        self.assertIn('não tem mercado', formulario.non_field_errors()[0])
+
+    def test_o_banco_recusa_produto_sem_mercado(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Produto.objects.create(nome='Sem dono')
 
 
 class LinkParaEquipeTests(BaseTeste):
