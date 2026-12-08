@@ -5,11 +5,12 @@ from django.shortcuts import render
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Q, F
+from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.db.models.functions import Coalesce
 from django.utils import timezone
-from .models import Produto, Lote
+from .models import Lote, Produto, SITUACOES, somar_para_vender
 from perene.avisos import atualizar_avisos
 from perene.decorators import mercado_required
 from perene.pepe import CHEGADA
@@ -154,6 +155,24 @@ def adicionar_lote(request, produto_id):
         atualizar_avisos(produto.mercado)
         return redirect('lista_produtos')
     return render(request, 'estoque/adicionar_lote.html', {'form': form, 'produto': produto})
+
+
+# como o lote vai ficar se for salvo assim (registrar-lote.js); não grava nada
+@mercado_required
+def previa_lote(request, produto_id):
+    produto = get_object_or_404(Produto, pk=produto_id, mercado=mercado_do_usuario(request.user))
+    form = LoteForm(request.GET, instance=Lote(produto=produto))
+    # ainda falta preencher
+    if 'quantidade' in form.errors or 'validade' in form.errors:
+        return JsonResponse({})
+
+    # ao editar, o lote antigo sai da soma e entra o novo
+    editado = request.GET.get('lote', '')
+    outros = produto.lotes.exclude(pk=editado if editado.isdecimal() else None)
+    lote = form.instance
+    estoque_baixo = somar_para_vender([*outros, lote]) < produto.estoque_minimo
+    situacao = lote.calcular_situacao(estoque_baixo)
+    return JsonResponse({'situacao': situacao, 'texto': f'{SITUACOES[situacao]} · {lote.prazo_texto}'})
 
 
 @mercado_required

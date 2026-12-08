@@ -613,3 +613,44 @@ class DarBaixaTests(BaseTeste):
         self.baixar(10)
         self.mercado.delete()
         self.assertEqual((Lote.todos.count(), Baixa.objects.count()), (0, 0))
+
+
+class PreviaDoLoteTests(BaseTeste):
+    def setUp(self):
+        self.mercado = criar_mercado()
+        self.produto = criar_produto(self.mercado, estoque_minimo=20, dias_alerta=7)
+        self.client.force_login(criar_funcionario(self.mercado))
+
+    def previa(self, produto=None, **campos):
+        return self.client.get(reverse('previa_lote', args=[(produto or self.produto).pk]), campos)
+
+    def situacao(self, **campos):
+        return self.previa(**campos).json().get('situacao')
+
+    def test_usa_a_mesma_regra_do_lote(self):
+        longe, perto, passou = (dias_a_partir_de_hoje(d) for d in (90, 3, -1))
+        self.assertEqual(self.situacao(quantidade=20, validade=longe), 'ok')
+        self.assertEqual(self.situacao(quantidade=20, validade=perto), 'atencao')
+        self.assertEqual(self.situacao(quantidade=20, validade=passou), 'critico')
+        self.assertEqual(self.situacao(quantidade=20, avariado='on'), 'critico')
+
+    def test_olha_o_estoque_minimo_com_os_outros_lotes(self):
+        self.assertEqual(self.situacao(quantidade=10), 'atencao')
+        criar_lote(self.produto, quantidade=10)
+        self.assertEqual(self.situacao(quantidade=10), 'ok')
+
+    def test_ao_editar_nao_soma_o_lote_antigo(self):
+        lote = criar_lote(self.produto, quantidade=15)
+        self.assertEqual(self.situacao(quantidade=10, lote=lote.pk), 'atencao')
+
+    def test_sem_quantidade_ou_com_data_invalida_nao_responde(self):
+        self.assertIsNone(self.situacao(quantidade=''))
+        self.assertIsNone(self.situacao(quantidade=20, validade='abc'))
+
+    def test_mostra_o_texto_e_nao_grava_nada(self):
+        self.assertEqual(self.previa(quantidade=20).json()['texto'], 'Tudo certo · sem validade')
+        self.assertFalse(Lote.todos.exists())
+
+    def test_nao_abre_produto_de_outro_mercado(self):
+        alheio = criar_produto(criar_mercado('Outro'))
+        self.assertEqual(self.previa(alheio, quantidade=1).status_code, 404)

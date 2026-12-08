@@ -62,14 +62,14 @@
     </form>
 
     <aside class="previa-lote" aria-live="polite"
-           data-dias-alerta="{{ produto.dias_alerta }}" data-unidade="{{ produto.unidade|default:'un.' }}">
+           data-url="{% url 'previa_lote' produto.id %}" data-lote="{{ form.instance.pk|default:'' }}" data-unidade="{{ produto.unidade|default:'un.' }}">
         <p class="previa-lote__rotulo">Como este lote vai aparecer</p>
         <div class="previa-lote__cartao">
             <strong>{{ produto.nome }}</strong>
             <span class="previa-lote__detalhe" data-previa-detalhe>Preencha a quantidade e a validade.</span>
         </div>
-        <span class="etiqueta" data-previa-situacao>Sem validade</span>
-        <p class="previa-lote__nota">A situação é calculada sozinha pela validade e pela marcação de avariado.</p>
+        <span class="etiqueta" data-previa-situacao hidden></span>
+        <p class="previa-lote__nota">A situação é calculada sozinha pela validade, pelo estoque mínimo e pela marcação de avariado.</p>
     </aside>
 </div>
 {% endblock %}

@@ -14,6 +14,13 @@ SITUACOES = {
     'critico': 'Crítico',
     'sem_lotes': 'Sem lotes',
 }
+
+
+# soma ignorando avariado e vencido
+def somar_para_vender(lotes):
+    return sum(lote.quantidade for lote in lotes if lote.pode_vender)
+
+
 class Produto(models.Model):
 
     # informações sobre produto
@@ -41,8 +48,7 @@ class Produto(models.Model):
 
     @property
     def quantidade_para_vender(self):
-        # soma ignorando avariado e vencido
-        return sum(lote.quantidade for lote in self.lotes.all() if lote.pode_vender)
+        return somar_para_vender(self.lotes.all())
 
     @property
     def abaixo_do_minimo(self):
@@ -95,10 +101,14 @@ class Lote(models.Model):
 
     @property
     def situacao(self):
+        return self.calcular_situacao(self.produto.abaixo_do_minimo)
+
+    # a regra da situação fica só aqui
+    def calcular_situacao(self, estoque_baixo):
         if not self.pode_vender:
             return 'critico'
 
-        if self.vence_logo or self.produto.abaixo_do_minimo:
+        if self.vence_logo or estoque_baixo:
             return 'atencao'
 
         return 'ok'
