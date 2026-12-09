@@ -1,4 +1,4 @@
-![Capa](readme\capa.png)
+![Capa](readme/capa.png)
 # $${\color{darkseagreen}Perene}$$
 <h3> Soluções ESG para pequenas e médias empresas no setor de varejo alimentar </h3>
 <h4><em>Fundamentos de Desenvolvimento de Software</em></h4>
