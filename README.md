@@ -1,3 +1,4 @@
+![Capa](readme\capa.png)
 # $${\color{darkseagreen}Perene}$$
 <h3> Soluções ESG para pequenas e médias empresas no setor de varejo alimentar </h3>
 <h4><em>Fundamentos de Desenvolvimento de Software</em></h4>
@@ -10,7 +11,13 @@ Propomos um site e aplicativo que possibilita de maneira simples donos ou gerent
 
 ## $${\color{darkseagreen}Acesso \space ao \space Deploy \space :}$$
 A url do nosso projeto já está disponível, acesse o link abaixo e veja nossa plataforma desenvolvida para a implementação de ESG no ramo de varejo alimentar! 
+<p align="center">
+  <a href="https://perene.onrender.com">
+    <img src="readme/acesse-o-deploy.png" alt="Acesse o deploy" width="300">
+  </a>
+</p>
 <h4 align="center" target="_blank">https://perene.onrender.com</h4>
+
 
 ---
 ## ୭  🧷  Como Rodar o Projeto Localmente
