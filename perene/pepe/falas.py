@@ -26,22 +26,25 @@
 # aberta (ver DICAS, no fim do arquivo) vêm primeiro.
 from .dados import minhas_tarefas, o_que_repor, resolver_hoje, vence_esta_semana
 
+# \n\n separa a fala: no chat, cada parte vira um balão
+# aparece na página inicial e na abertura do chat de quem não entrou na conta
 APRESENTACAO = (
-    'Eu sou uma pequena água-viva em forma de cesta de compras e o assistente '
-    'virtual do Perene. Toque numa pergunta que eu respondo aqui mesmo!'
+    "Oi! Como vai? Meu nome é 'Pepe', sou seu guia por aqui no site da Perene. Seja bem-vindo(a)!\n\n"
+    'Estarei aqui para te ajudar com qualquer dúvida que você tiver. Se eu não puder ajudar por algum '
+    'motivo, te passo nosso contato, para que você pergunte diretamente a um de nossos profissionais.'
 )
 
 # o que ele diz, em ordem, quando alguém toca nele na página inicial
 BRINCADEIRAS = ['Hihi, faz cócegas!', 'De novo!', 'Oiê!']
 
 # primeira fala do chat
-ABERTURA_VISITANTE = 'Oi! Eu sou o Pepe, seu guia no Perene. Como posso ajudar?'
+ABERTURA_VISITANTE = APRESENTACAO
 ABERTURA_LOGADO = 'Oi, {nome}! {fala}'
 FALA_PADRAO = 'Como posso ajudar?'  # nas telas que não têm dica
 
 # balão ao lado do botão flutuante, nas telas que não têm dica
 CONVITE = 'Oi! Precisa de ajuda?'
-DESPEDIDA = 'Combinado! Se precisar, é só me chamar.'
+DESPEDIDA = 'OK! Se precisar, só dar um toque.'
 
 # enquanto busca os dados, e se a busca falhar
 CARREGANDO = 'Só um instante, estou olhando…'
@@ -71,9 +74,12 @@ PERGUNTAS = [
     },
     {
         'id': 'perene',
-        'pergunta': 'O que é o Perene?',
-        'resposta': 'O Perene ajuda mercados de bairro a perder menos alimento e organizar a equipe. '
-                    'Ele mostra o que está perto de vencer e o que precisa ser feito no dia.',
+        'pergunta': 'O que é a Perene?',
+        'resposta': "Opa! A Perene é um projeto de aplicação das políticas 'ESG' para empresas no ramo de "
+                    'varejo alimentício - Mercados.\n\n'
+                    'Esse site aqui te oferece funcionalidades variadas, para gestores ou para os funcionários, '
+                    'para manter um negócio vivo e bem acompanhado, usando sistemas avançados para te ajudar a '
+                    'cuidar do seu espaço de trabalho.',
         'icone': 'icon-store',
         'para': ['visitante'],
     },
@@ -123,9 +129,14 @@ PERGUNTAS = [
     {
         'id': 'esg',
         'palavras': ['esg', 'sustentab*', 'ambiente', 'governanca'],
-        'pergunta': 'O que é ESG?',
-        'resposta': 'É cuidar de três coisas: ambiente, pessoas e gestão. No mercado, isso é '
-                    'desperdiçar menos, apoiar a equipe e o bairro e manter tudo registrado.',
+        'pergunta': 'Me explique sobre a ESG',
+        'resposta': "Ah, boa pergunta. O que seria 'ESG'? Se trata de uma série de objetivos e políticas de "
+                    'trabalho sustentáveis para garantir que o seu negócio se mantenha sintonizado com as '
+                    'necessidades do mercado, do planeta e da sua equipe.\n\n'
+                    'A sigla ESG representa os pilares de sustentabilidade Ecoambiental, Social e de Governança '
+                    'para comércios. Usando dessas boas práticas apresentadas aqui no site de forma fácil e '
+                    'intuitiva, você pode gerar valor (monetário e organizacional) real para seu mercado, sem '
+                    'gastar um real.',
         'icone': 'icon-leaf',
         'para': ['visitante', 'gestor', 'funcionario'],
         'na_home': True,
@@ -197,8 +208,9 @@ PERGUNTAS = [
     {
         'id': 'outra',
         'palavras': ['duvida', 'contato', 'email', 'ajuda'],
-        'pergunta': 'Minha dúvida não está aqui',
-        'resposta': 'Essa eu ainda não sei. Quer falar com a equipe do Perene?',
+        'pergunta': 'Minha dúvida não está listada',
+        'resposta': 'Sinto em ouvir isso, mas não se preocupe. Aqui estão alguns links interessantes para '
+                    'você se comunicar diretamente com a equipe:',
         'icone': 'icon-help',
         'para': ['visitante', 'gestor', 'funcionario'],
         # quando o projeto tiver um e-mail: ('Enviar e-mail', 'mailto:...')

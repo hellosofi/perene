@@ -4,7 +4,7 @@
  *   .pepe__canto       botão flutuante e convite, no canto da tela
  *   .pepe__janela      a janela do chat (<dialog>); no celular ocupa a tela toda
  *   .pepe__conversa    a lista de perguntas ou a resposta
- *   .pepe__fala        balão do Pepe
+ *   .pepe__fala        rosto do Pepe e os balões dele (.pepe__baloes)
  *   .pepe__pessoa      balão de quem perguntou
  *   .pepe__opcao       uma pergunta
  *   .pepe__item        uma linha da resposta com dados do mercado
@@ -149,8 +149,13 @@
     border-radius: 50%;
 }
 
-.pepe__fala p {
+.pepe__baloes {
+    display: grid;
     flex: 1;
+    gap: var(--espaco-2);
+}
+
+.pepe__baloes p {
     padding: var(--espaco-3) 14px;
     border-radius: 18px 18px 18px 6px;
     background: var(--cor-marca-suave);

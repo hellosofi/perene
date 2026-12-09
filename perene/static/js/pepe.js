@@ -113,8 +113,17 @@ if (pepeChat) {
         link.href = url || '';
     };
 
+    // cada parte da fala (separada por uma linha vazia) vira um balão
+    const falar = (texto) => {
+        parte('texto').replaceChildren(...texto.split('\n\n').map((trecho) => {
+            const balao = document.createElement('p');
+            balao.textContent = trecho;
+            return balao;
+        }));
+    };
+
     const buscarDados = async (pedido) => {
-        parte('texto').textContent = resposta.dataset.carregando;
+        falar(resposta.dataset.carregando);
         parte('tentar').hidden = true;
         try {
             const opcoes = pedido.corpo ? { method: 'POST', body: pedido.corpo } : {};
@@ -122,14 +131,14 @@ if (pepeChat) {
             if (!retorno.ok) throw new Error(retorno.status);
             const dados = await retorno.json();
             if (atual !== pedido) return; // a pessoa já foi para outra pergunta
-            parte('texto').textContent = dados.resposta;
+            falar(dados.resposta);
             parte('itens').replaceChildren(...dados.itens.map(criarItem));
             // só a frase digitada manda "arte" e link; nos botões, o link já está na página
             parte('arte').hidden = !(dados.arte ?? dados.itens.length === 0);
             if (pedido.corpo) mostrarLink(dados.link_texto, dados.link_url);
         } catch {
             if (atual !== pedido) return;
-            parte('texto').textContent = resposta.dataset.erro;
+            falar(resposta.dataset.erro);
             parte('tentar').hidden = false;
         }
     };
@@ -144,7 +153,7 @@ if (pepeChat) {
         mostrarLink(pedido.linkTexto, pedido.linkUrl);
 
         if (pedido.url) buscarDados(pedido);
-        else parte('texto').textContent = pedido.resposta;
+        else falar(pedido.resposta);
     };
 
     pepeChat.querySelectorAll('[data-pepe-pergunta]').forEach((pergunta) => {
