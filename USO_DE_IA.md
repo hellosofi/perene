@@ -1,8 +1,22 @@
 # Termo de uso de Inteligência Artificial
 
 **Projeto:** Perene
+
 **Instituição / Disciplina(s):** CESAR School / Projetos II e Fundamentos de Desenvolvimento de Software
-**Equipe:** Beatriz Acioli Mendes, Guilherme Lôbo Brandão de Matos, João Gustavo Vieira Fernandes Pedrosa, Kauã Cardoso de Melo, Lunna de Aguiar Mendonça Morelato Moreno, Maria Clara da Mota Teixeira, Matheus Pinheiro Laurentino, Nadla Gabriele Moraes Alves, Nara de Melo Santos, Sabrina Rayanne Silva de Oliveira, Sofia Carolina Santos Bezerra
+
+**Equipe:** 
+- Beatriz Acioli Mendes
+- Guilherme Lôbo Brandão de Matos
+- João Gustavo Vieira Fernandes Pedrosa
+- Kauã Cardoso de Melo
+- Lunna de Aguiar Mendonça Morelato Moreno
+- Maria Clara da Mota Teixeira
+- Matheus Pinheiro Laurentino
+- Nadla Gabriele Moraes Alves 
+- Nara de Melo Santos 
+- Sabrina Rayanne Silva de Oliveira
+- Sofia Carolina Santos Bezerra
+  
 **Última atualização:** 09/12/2026
 
 ## 1. Objetivo
