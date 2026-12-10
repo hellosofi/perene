@@ -31,7 +31,7 @@
         <div class="pepe__conversa" data-pepe-inicio>
             <div class="pepe__fala">
                 <img src="{% static 'images/pepe/pepe-rosto.png' %}" alt="">
-                <p>{{ pepe_abertura }}</p>
+                <div class="pepe__baloes">{{ pepe_abertura|linebreaks }}</div>
             </div>
             {% for p in pepe_perguntas %}
             <button type="button" class="pepe__opcao" data-pepe-pergunta
@@ -48,7 +48,7 @@
             <img src="{% static 'images/pepe/pepe.png' %}" alt="" class="pepe__arte" data-pepe-arte hidden>
             <div class="pepe__fala">
                 <img src="{% static 'images/pepe/pepe-rosto.png' %}" alt="">
-                <p data-pepe-texto role="status"></p>
+                <div class="pepe__baloes" data-pepe-texto role="status"></div>
             </div>
             <div class="pepe__itens" data-pepe-itens></div>
             <a class="botao botao--largo" data-pepe-link hidden></a>
@@ -66,7 +66,7 @@
                 </button>
             </form>
             {% endif %}
-            <button type="button" class="botao-texto" data-pepe-agora-nao>Agora não</button>
+            <button type="button" class="botao-texto" data-pepe-agora-nao>Não preciso de ajuda agora</button>
             <button type="button" class="botao-texto" data-pepe-voltar hidden>Ver todas as perguntas</button>
         </footer>
     </dialog>

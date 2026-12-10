@@ -1,16 +1,40 @@
-# $${\color{darkseagreen}Perene}$$
-<h3> Soluções ESG para pequenas e médias empresas no setor de varejo alimentar </h3>
-<h4><em>Fundamentos de Desenvolvimento de Software</em></h4>
+# Perene
+![Capa](readme/capa.png)
+<!-- <h3> Soluções ESG para pequenas e médias empresas no setor de varejo alimentar </h3> -->
+
 
 ## Sobre o Projeto Perene
-O projeto Perene surge da necessidade dos mercados de pequeno e médio porte (no setor varejista supermercadista), evoluírem para não ficar para trás quando se trata das medidas cada vez mais presentes de ESG em suas funções.
+O Perene é um projeto criado com o intuito de criar uma ponte entre pequenos e médios negócios do ramo de varejo supermercadista e as políticas ESG de mercado, usando de tecnologias virtuais para auxiliar e disponibilizar ferramentas de gestão para o desenvolvimento e longitude das empresas que utilizam nossa aplicação.
+
+O projeto se efetivou a partir da criação de um site, que conta com funcionalidades pensadas a partir da filosofia dos três pilares da ESG (Ecoambientais, Sociais e de Governança) para a integração acessível e intuitiva de práticas como a gestão de estoque e administração da equipe no dia-a-dia de trabalho dos usuários.
 
 ## Nossa solução
-Propomos um site e aplicativo que possibilita de maneira simples donos ou gerentes de mercados de médio e pequeno porte nas medidas ambientais, sociais e de governança. dentre nossas várias funcionalidades, as que mais se destacam são: consultoria automática, cardápio de empresas alinhadas a ESG.
+O nosso site foi criado com a finalidade de disponibilizar nossos serviços para qualquer tipo de usuário, sendo ou não letrado na área técnica e tecnológica do modo de gestão ESG. Ele funciona de forma que o gestor do negócio tem seu mercado “nas mãos”, podendo administrar facilmente tanto o andamento de tarefas, a atividade dos funcionários e o status do estoque.
 
-## $${\color{darkseagreen}Acesso \space ao \space Deploy \space :}$$
+![Página inicial Perene](readme/perene-home.png)
+
+Ao registrar sua empresa no Perene, o gestor distribuí um código para os seus funcionários, que também têm acesso a ferramentas organizacionais e de usabilidade interativa para atualizarem os dados do mercado e se manterem a par de tudo o que ocorre com o espaço de trabalho. Além disso, o projeto planeja integrar um sistema aprimorado de registro de doações, para auxiliar na colaboratividade dos negócios com suas comunidades locais.
+
+### > Acesse a plataforma!
 A url do nosso projeto já está disponível, acesse o link abaixo e veja nossa plataforma desenvolvida para a implementação de ESG no ramo de varejo alimentar! 
-<h4 align="center" target="_blank">https://perene.onrender.com</h4>
+<p align="center">
+  <a href="https://perene.onrender.com">
+    <img src="readme/acesse-o-deploy.png" alt="Acesse o deploy" width="300">
+  </a>
+</p>
+<h5 align="center" target="_blank">https://perene.onrender.com</h5>
+
+## Valores
+Como equipe, decidimos formatar e produzir um **site acessível**, com diagramação leve (para reduzir carga cognitiva) e coeso, usando de técnicas de distribuição de informação e uso de cores adaptadas ao propósito de cada funcionalidade na tela do usuário. Como queremos uma aplicação que pode ser utilizada por usuários letrados e novatos no âmbito da tecnologia para comércios, então decidimos aplicar um **design não-técnico, mas de alta digestibilidade visual**. Para isso, nossa identidade visual foi criada de forma que não fosse hostil e usasse cores serenas, tranquilas e que remetessem à temática do ‘rio perene’, representando a nossa intenção de tornar os negócios usuários da Perene em negócios sustentáveis, estáveis e que se adaptem às necessidades do mercado, a longo prazo, mas de forma clara e de simples atuação por parte dos usuários.
+
+
+## Pepe & Interação com a Equipe
+
+<p align="center">
+  <img src="design/images/pepe-acenando.png" alt="Pepe" width="160">
+</p>
+<p align="center">Pepe acenando!</p>
+O Pepe é o mascote oficial da marca Perene, que funciona como um guia simples de introdução do site para o usuário, tirando dúvidas gerais e criando uma ponte comunicativa entre a equipe desenvolvedora e os gestores e funcionários que utilizam a aplicação.
 
 ---
 ## ୭  🧷  Como Rodar o Projeto Localmente
@@ -98,7 +122,7 @@ A aplicação ficará disponível em:
 http://127.0.0.1:8000/
 
 ---
-## $${\color{darkseagreen}Tecnologias \space usadas \space :}$$
+## Tecnologias usadas
 
 <div align="center">
 
@@ -135,7 +159,7 @@ http://127.0.0.1:8000/
 | Claude AI| Assistente de IA usado para revisão de código |
 
 ---
-## $${\color{darkseagreen}Entregas}$$
+## Entregas
 
 ### ⭐┆ Entrega 01
 
@@ -232,61 +256,26 @@ Quer ajudar o Perene? Leia o guia de contribuição:
 
 <br/>
 
-### $${\color{darkseagreen}Nossa \space equipe \space :}$$
+--- 
 
 <div align="center">
+<h3>Nossa equipe</h3>
 
-<!-- <table style="">
-  <tr>
-    <td align="center"><a href="https://github.com/joaogpedrosa">
-      <img style= "width: 115px; height: 115px; display: flex; align-items: center; justify-content: center;" src="https://i.imgur.com/IkLCEzz.jpeg">
-      </a>
-      <br/>
-      João Gustavo
-    </td>
-    <td align="center"><a href="https://github.com/heykauac">
-      <img style= "width: 115px; height: 115px; display: flex; align-items: center; justify-content: center;" src="https://i.imgur.com/IkLCEzz.jpeg">
-      </a>
-      <br/>
-      Kauã Cardoso
-    </td>
-    <td align="center">
-      <a href="https://github.com/lunnaaguiar">
-        <img style= "width: 115px; height: 115px; display: flex; align-items: center; justify-content: center;" src="https://i.imgur.com/IkLCEzz.jpeg">
-        </a>
-        <br/>
-        Lunna de A.
-      </td> 
-    <td align="center">
-      <a href="https://github.com/matheuspinheirol">
-        <img style= "width: 115px; height: 115px; display: flex; align-items: center; justify-content: center;" src="https://i.imgur.com/IkLCEzz.jpeg">
-        </a>
-        <br/>
-        Matheus P.
-      </td>
-    <td align="center"><a href="https://github.com/algaerithm">
-      <img style= "width: 115px; height: 115px; display: flex; align-items: center; justify-content: center;" src="https://i.imgur.com/IkLCEzz.jpeg">
-      </a>
-      <br/>
-      Nara Melo
-    </td>
-    <td align="center"><a href="https://github.com/hellosofi">
-      <img style= "width: 115px; height: 115px; display: flex; align-items: center; justify-content: center;" src="https://i.imgur.com/IkLCEzz.jpeg">
-      </a>
-      <br/>
-      Sofia Carolina
-    </td>
-  </tr>
-</table> -->
+| Nome completo | E-mail da School | Curso |
+| ----- | :---: | :---: |
+| João Gustavo Vieira Fernandes Pedrosa | jgvfp@cesar.school | CC |
+| Lunna de Aguiar Mendonça Morelato Moreno | lammm@cesar.school | CC |
+| Kauã Cardoso de Melo | kcm2@cesar.school | CC |
+| Matheus Pinheiro Laurentino | mpl2@cesar.school | CC |
+| Nara de Melo Santos | nms2@cesar.school | CC |
+| Sofia Carolina Santos Bezerra | scsb@cesar.school | CC |
+| Beatriz Acioli Mendes | bam4@cesar.school | DSG |
+| Guilherme Lôbo Brandão de Matos | glbm@cesar.school | DSG |
+| Maria Clara da Mota Teixeira | mcmt@cesar.school | DSG |
+| Nadla Gabriele Moraes Alves | ngma@cesar.school | DSG |
+| Sabrina Rayanne Silva de Oliveira | srso@cesar.school | DSG |
 
-
-| Nome Completo | E-mail da School |
-| :---: | :---: |
-| João Gustavo Vieira Fernandes Pedrosa | jgvfp@cesar.school |
-| Kauã Cardoso de Melo | kcm2@cesar.school |
-| Lunna de Aguiar Mendonça Morelato Moreno | lammm@cesar.school |
-| Matheus Pinheiro Laurentino | mpl2@cesar.school |
-| Nara de Melo Santos | nms2@cesar.school |
-| Sofia Carolina Santos Bezerra | scsb@cesar.school |
 
 </div>
+
+<!-- <h4><em>Fundamentos de Desenvolvimento de Software & Projetos II</em></h4> -->

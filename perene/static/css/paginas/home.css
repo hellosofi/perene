@@ -598,6 +598,7 @@
     background: var(--cor-superficie);
     font-size: var(--home-texto-apoio);
     line-height: 1.55;
+    white-space: pre-line;
 }
 
 .home-pepe__conversar { justify-self: start; }

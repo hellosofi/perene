@@ -84,3 +84,15 @@ class FluxoDeAcessoSeleniumTests(BaseTestCase):
         self.wait.until(EC.url_to_be(self.live_server_url + '/perene/'))
         self.abrir('lista_produtos')
         self.esperar_url('?next=/estoque/')
+
+    def test_pepe_responde_no_chat(self):
+        criar_gestor(criar_mercado(), email='chefe@mercado.com')
+        self.entrar_como_gestor('chefe@mercado.com')
+        self.clicar('[data-pepe-abrir]')
+        # fala de duas partes: dois balões
+        self.clicar("[data-pepe-pergunta][data-resposta*='ESG']")
+        self.esperar_texto('A sigla ESG', '[data-pepe-texto] p:nth-child(2)')
+        # resposta que busca os dados do mercado
+        self.clicar('[data-pepe-voltar]')
+        self.clicar("[data-pepe-pergunta][data-url$='/pepe/hoje/']")
+        self.esperar_texto('Tudo em dia por aqui!', '[data-pepe-texto]')
