@@ -104,6 +104,19 @@
     display: none;
 }
 
+.lotes-produto__acoes {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: var(--espaco-4);
+}
+
+.lotes-produto__acoes a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--area-toque);
+    font-weight: var(--peso-forte);
+}
+
 .lotes-produto__vazio {
     padding: var(--espaco-6);
     text-align: center;
@@ -132,7 +145,7 @@
     .lotes-produto__cabecalho,
     .lotes-produto__linha {
         display: grid;
-        grid-template-columns: 1fr 1fr 1.4fr 1.6fr 2fr 1.2fr;
+        grid-template-columns: 0.6fr 0.9fr 1.3fr 1.4fr 1.6fr 1fr 1.5fr;
         gap: var(--espaco-3);
     }
 
@@ -145,6 +158,10 @@
 
     .lotes-produto__so-desktop {
         display: block;
+    }
+
+    .lotes-produto__acoes {
+        grid-column: auto;
     }
 
     .lotes-produto__so-celular {

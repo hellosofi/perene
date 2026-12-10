@@ -1,0 +1,7 @@
+{# um campo de formulário: nome, caixa, ajuda e erros. largos = campos que ocupam a linha toda #}
+<div class="campo{% if campo.errors %} campo--erro{% endif %}{% if campo.name in largos.split %} formulario__campo--largo{% endif %}">
+    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {{ campo }}
+    {% if campo.help_text %}<p class="campo__ajuda">{{ campo.help_text }}</p>{% endif %}
+    {% for erro in campo.errors %}<p class="campo__erro">{{ erro }}</p>{% endfor %}
+</div>

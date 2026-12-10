@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block titulo %}Registrar lote — Perene{% endblock %}
-{% block titulo_pagina %}Registrar lote{% endblock %}
+{% block titulo %}{% if editando %}Editar{% else %}Registrar{% endif %} lote — Perene{% endblock %}
 
 {% block estilos %}
 <link rel="stylesheet" href="{% static 'css/componentes/campo.css' %}">
@@ -19,11 +18,11 @@
         <nav class="registrar-lote__trilha" aria-label="Caminho">
             <a href="{% url 'lista_produtos' %}">← Estoque</a>
             <span>/</span>
-            <span>Registrar lote</span>
+            <span>{% if editando %}Editar{% else %}Registrar{% endif %} lote</span>
         </nav>
 
         <div>
-            <h1 class="registrar-lote__titulo">Registrar lote</h1>
+            <h1 class="registrar-lote__titulo">{% if editando %}Editar{% else %}Registrar{% endif %} lote</h1>
             <p class="registrar-lote__subtitulo">
                 Lote de <strong>{{ produto.nome }}</strong>. Preencha o que está na etiqueta da caixa.
             </p>
@@ -38,12 +37,7 @@
         <div class="formulario__campos">
             {% for campo in form %}
             {% if campo.name != 'avariado' %}
-            <div class="campo{% if campo.errors %} campo--erro{% endif %}{% if campo.name == 'local' or campo.name == 'observacao' %} formulario__campo--largo{% endif %}">
-                <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-                {{ campo }}
-                {% if campo.help_text %}<p class="campo__ajuda">{{ campo.help_text }}</p>{% endif %}
-                {% for erro in campo.errors %}<p class="campo__erro">{{ erro }}</p>{% endfor %}
-            </div>
+            {% include "campo.html" with largos="local observacao" %}
             {% endif %}
             {% endfor %}
         </div>
@@ -57,20 +51,20 @@
         </label>
 
         <div class="formulario__acoes">
-            <a href="{% url 'lista_produtos' %}" class="botao botao--contorno">Cancelar</a>
+            <a href="{% if editando %}{% url 'detalhe_produto' produto.id %}{% else %}{% url 'lista_produtos' %}{% endif %}" class="botao botao--contorno">Cancelar</a>
             <button type="submit" class="botao">Salvar lote</button>
         </div>
     </form>
 
     <aside class="previa-lote" aria-live="polite"
-           data-dias-alerta="{{ produto.dias_alerta }}" data-unidade="{{ produto.unidade|default:'un.' }}">
+           data-url="{% url 'previa_lote' produto.id %}" data-lote="{{ form.instance.pk|default:'' }}" data-unidade="{{ produto.unidade|default:'un.' }}">
         <p class="previa-lote__rotulo">Como este lote vai aparecer</p>
         <div class="previa-lote__cartao">
             <strong>{{ produto.nome }}</strong>
             <span class="previa-lote__detalhe" data-previa-detalhe>Preencha a quantidade e a validade.</span>
         </div>
-        <span class="etiqueta" data-previa-situacao>Sem validade</span>
-        <p class="previa-lote__nota">A situação é calculada sozinha pela validade e pela marcação de avariado.</p>
+        <span class="etiqueta" data-previa-situacao hidden></span>
+        <p class="previa-lote__nota">A situação é calculada sozinha pela validade, pelo estoque mínimo e pela marcação de avariado.</p>
     </aside>
 </div>
 {% endblock %}

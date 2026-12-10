@@ -13,7 +13,8 @@ from perene.fabricas import (
 )
 from perene.selenium_base import BaseTestCase
 
-CARDS = '.card-produto'
+CARDS = 'main article'
+MENU_ESTOQUE = "aside a[href='/estoque/']"
 
 
 @tag('selenium')
@@ -26,52 +27,60 @@ class FluxoDeEstoqueSeleniumTests(BaseTestCase):
 
     def test_gestor_cadastra_um_produto_pelo_modal(self):
         self.entrar_como_gestor('chefe@mercado.com')
-        self.clicar("section.titulo-pagina a[href$='/estoque/adicionar/']")
+        self.clicar(MENU_ESTOQUE)
+        self.esperar_url('/estoque/')
+        self.clicar("main a[href$='/estoque/adicionar/']")
         self.preencher('id_nome', 'Iogurte natural')
         self.preencher('id_codigo', '7891000')
         self.preencher('id_categoria', 'Frios')
         self.preencher('id_unidade', 'un.')
         self.preencher('id_estoque_minimo', '5')
         self.preencher('id_dias_alerta', '7')
-        self.enviar('form.modal')
-        self.wait.until(lambda d: not self.existe('form.modal'))
+        self.enviar("form[role='dialog']")
+        self.wait.until(lambda d: not self.existe("form[role='dialog']"))
         opcoes = Select(self.driver.find_element(By.NAME, 'produto')).options
         self.assertIn('Iogurte natural', [o.text.strip() for o in opcoes])
 
     def test_gestor_registra_um_lote_e_ve_o_card_no_estoque(self):
         criar_produto(self.mercado, nome='Queijo minas', categoria='Frios')
         self.entrar_como_gestor('chefe@mercado.com')
+        self.clicar(MENU_ESTOQUE)
+        self.esperar_url('/estoque/')
         Select(self.driver.find_element(By.NAME, 'produto')).select_by_visible_text('Queijo minas')
-        self.clicar("a.botao-primario[href*='/lotes/adicionar/']")
+        self.clicar("main a[href*='/lotes/adicionar/']")
         self.preencher('id_quantidade', '12')
         self.preencher('id_local', 'Câmara fria')
-        self.enviar('form.registrar-lote')
+        self.enviar('main form')
         self.esperar_url('/estoque/')
-        self.assertEqual(self.texto_de(f'{CARDS} h4'), 'Queijo minas')
+        self.assertEqual(self.texto_de(f'{CARDS} h3'), 'Queijo minas')
 
     def test_lote_vencido_aparece_na_coluna_critico(self):
         produto = criar_produto(self.mercado, nome='Leite integral')
         criar_lote(produto, validade=dias_a_partir_de_hoje(-3))
         self.entrar_como_gestor('chefe@mercado.com')
-        coluna_critico = "//section[contains(@class,'coluna')][.//h3[normalize-space()='Crítico']]"
-        cards = self.driver.find_elements(By.XPATH, f"{coluna_critico}//article[contains(@class,'card-produto')]")
-        self.assertEqual(len(cards), 1)
+        self.clicar(MENU_ESTOQUE)
+        self.esperar_url('/estoque/')
+        self.assertEqual(self.texto_de("section[aria-label='Crítico'] article h3"), 'Leite integral')
 
     def test_busca_mostra_so_o_produto_procurado(self):
         criar_lote(criar_produto(self.mercado, nome='Leite integral'))
         criar_lote(criar_produto(self.mercado, nome='Arroz branco'))
         self.entrar_como_gestor('chefe@mercado.com')
+        self.clicar(MENU_ESTOQUE)
+        self.esperar_url('/estoque/')
         campo = self.driver.find_element(By.NAME, 'q')
         campo.send_keys('arroz\n')
         self.wait.until(lambda d: len(d.find_elements(By.CSS_SELECTOR, CARDS)) == 1)
-        self.assertEqual(self.texto_de(f'{CARDS} h4'), 'Arroz branco')
+        self.assertEqual(self.texto_de(f'{CARDS} h3'), 'Arroz branco')
 
     def test_filtro_de_ocorrencia_critico_esconde_os_lotes_saudaveis(self):
         produto = criar_produto(self.mercado, nome='Presunto')
         criar_lote(produto, validade=dias_a_partir_de_hoje(90), local='Balcão')
         criar_lote(produto, validade=dias_a_partir_de_hoje(-1), local='Câmara')
         self.entrar_como_gestor('chefe@mercado.com')
-        self.driver.find_element(By.XPATH, "//div[@class='filtros']//button[normalize-space()='Crítico']").click()
+        self.clicar(MENU_ESTOQUE)
+        self.esperar_url('/estoque/')
+        self.driver.find_element(By.XPATH, "//*[@aria-label='Filtrar por situação']//button[contains(., 'Crítico')]").click()
         self.wait.until(lambda d: len(d.find_elements(By.CSS_SELECTOR, CARDS)) == 1)
         self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, CARDS)), 1)
 

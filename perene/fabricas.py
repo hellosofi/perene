@@ -8,9 +8,10 @@ from datetime import timedelta
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.utils import timezone
+from django.utils.text import slugify
 
 from estoque.models import Lote, Produto
-from funcionarios.models import Funcionario, Tarefa
+from funcionarios.models import Tarefa
 from perene.models import Mercado, Perfil
 
 User = get_user_model()
@@ -50,7 +51,7 @@ def criar_funcionario(mercado, email='func@mercado.com', nome='Funcionário'):
 
 
 def criar_produto(mercado=None, nome='Leite', **campos):
-    return Produto.objects.create(mercado=mercado, nome=nome, **campos)
+    return Produto.objects.create(mercado=mercado or criar_mercado(), nome=nome, **campos)
 
 
 def criar_lote(produto, **campos):
@@ -63,14 +64,14 @@ def dias_a_partir_de_hoje(dias):
     return timezone.localdate() + timedelta(days=dias)
 
 
-def criar_membro(mercado, nome='Ana Souza', iniciais='AS', cargo='Repositora', status='No turno'):
-    return Funcionario.objects.create(
-        mercado=mercado, nome=nome, iniciais=iniciais, cargo=cargo, status=status,
-    )
+def criar_membro(mercado=None, nome='Ana Souza'):
+    mercado = mercado or criar_mercado()
+    email = f'{slugify(nome)}@mercado.com'
+    return criar_funcionario(mercado, email=email, nome=nome).perfil
 
 
 def criar_tarefa(mercado, titulo='Repor iogurtes', responsavel=None, concluida=False, **campos):
     return Tarefa.objects.create(
-        mercado=mercado, titulo=titulo, responsavel=responsavel,
+        mercado=mercado or criar_mercado(), titulo=titulo, responsavel=responsavel,
         concluida=concluida, **campos,
     )

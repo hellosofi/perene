@@ -1,0 +1,40 @@
+/* Página não encontrada (404.html), com o Pepe. */
+
+.erro {
+    display: grid;
+    place-items: center;
+    padding: var(--espaco-4);
+    background: var(--cor-fundo-pagina) url('../../images/marca/fundo-rios.svg') center / cover no-repeat;
+}
+
+.erro__cartao {
+    display: grid;
+    justify-items: center;
+    gap: var(--espaco-3);
+    width: 100%;
+    max-width: var(--largura-formulario-largo);
+    padding: var(--espaco-6) var(--espaco-5);
+    border-radius: var(--raio-cartao-app);
+    background: var(--cor-superficie);
+    text-align: center;
+}
+
+.erro__pepe { width: 200px; }
+
+.erro__titulo {
+    font-family: var(--fonte-titulo);
+    font-size: var(--titulo-l);
+    font-weight: var(--peso-titulo);
+    line-height: var(--altura-linha-titulo);
+    color: var(--cor-texto);
+}
+
+.erro__texto { color: var(--cor-texto-suave); }
+
+.erro__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--espaco-3);
+    margin-top: var(--espaco-3);
+}

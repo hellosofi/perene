@@ -5,7 +5,9 @@
  *   .equipe__resumo           os cartões do topo (usam componentes/indicador.css)
  *   .colunas-equipe           uma coluna por funcionário
  *   .coluna-pessoa            a coluna de um funcionário
- *   .tarefa                   uma tarefa (--feita)
+ *   .tarefa                   uma tarefa (--feita, --atrasada)
+ *   .tarefa--botao            na tela Minhas tarefas, tocar conclui ou desfaz
+ *   .minhas-tarefas           um grupo da tela Minhas tarefas (pen.dev: 08b)
  */
 
 .equipe {
@@ -101,6 +103,21 @@
     background: var(--cor-primaria-hover);
 }
 
+/* celular: o código encolhe para caber com os dois botões */
+@media (max-width: 480px) {
+    .equipe__codigo-caixa {
+        gap: var(--espaco-1);
+        padding-left: var(--espaco-3);
+    }
+
+    .equipe__codigo {
+        font-size: 22px;
+        letter-spacing: 1px;
+    }
+
+    .equipe__codigo-copiar { padding: 0 var(--espaco-2); }
+}
+
 /* ------------------------------------------------------------------
  * Colunas por funcionário
  * ---------------------------------------------------------------- */
@@ -139,6 +156,18 @@
 .coluna-pessoa__cargo {
     font-size: var(--texto-xs);
     color: var(--cor-texto-suave);
+}
+
+.coluna-pessoa__turno {
+    width: 100%;
+    min-height: var(--area-toque);
+    padding: 0 var(--espaco-4);
+    border: var(--borda-fina) solid var(--cor-linha);
+    border-radius: var(--raio-pilula);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-family: var(--fonte-texto);
+    font-size: var(--texto-s);
 }
 
 .coluna-pessoa__contagem {
@@ -201,6 +230,46 @@
 .tarefa__detalhe {
     font-size: var(--texto-xs);
     color: var(--cor-texto-suave);
+}
+
+/* ------------------------------------------------------------------
+ * Minhas tarefas (funcionário)
+ * ---------------------------------------------------------------- */
+
+.minhas-tarefas {
+    display: grid;
+    gap: var(--espaco-3);
+}
+
+.minhas-tarefas h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-2);
+}
+
+.tarefa--botao {
+    width: 100%;
+    padding: var(--espaco-4);
+    border-radius: var(--raio-l);
+    background: var(--cor-superficie);
+    text-align: left;
+}
+
+.tarefa--botao:hover {
+    border-color: var(--cor-primaria);
+}
+
+.tarefa--botao.tarefa--feita {
+    background: var(--cor-superficie-suave);
+}
+
+.tarefa--atrasada {
+    border-color: transparent;
+    background: var(--quadro-critico);
+}
+
+.tarefa--atrasada .tarefa__detalhe {
+    color: var(--situacao-critico-texto);
 }
 
 /* ------------------------------------------------------------------

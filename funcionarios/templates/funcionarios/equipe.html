@@ -40,7 +40,16 @@
             <span class="indicador__detalhe">pessoa{{ total_funcionarios|pluralize }} cadastrada{{ total_funcionarios|pluralize }}</span>
         </div>
 
-        {% if user.perfil.papel == 'gestor' %}
+        {% if user.perfil.mercado.demo %}
+        <div class="indicador indicador--amarelo">
+            <span class="indicador__rotulo">Convide a equipe</span>
+            <span class="indicador__detalhe">Na sua conta, aqui fica o código que você passa para quem vai entrar no mercado.</span>
+            <form method="post" action="{% url 'trocar_papel' %}">
+                {% csrf_token %}
+                <button type="submit" class="botao-texto">Ver o que a equipe vê</button>
+            </form>
+        </div>
+        {% elif user.perfil.papel == 'gestor' %}
         <div class="indicador indicador--amarelo">
             <span class="indicador__rotulo">Convide a equipe</span>
             <span class="equipe__codigo-caixa">
@@ -66,9 +75,19 @@
                 <span class="casca__avatar" aria-hidden="true">{{ f.iniciais }}</span>
                 <span>
                     <h2 class="coluna-pessoa__nome">{{ f.nome }}</h2>
-                    <span class="coluna-pessoa__cargo">{{ f.cargo }}{% if f.status %} · {{ f.status }}{% endif %}</span>
+                    <span class="coluna-pessoa__cargo">{{ f.get_papel_display }}</span>
                 </span>
             </header>
+
+            <form method="post" action="{% url 'mudar_turno' f.id %}">
+                {% csrf_token %}
+                <select name="turno" class="coluna-pessoa__turno" aria-label="Turno de {{ f.nome }}" onchange="this.form.submit()">
+                    <option value="">Sem turno</option>
+                    {% for valor, rotulo in turnos %}
+                    <option value="{{ valor }}"{% if f.turno == valor %} selected{% endif %}>{{ rotulo }}</option>
+                    {% endfor %}
+                </select>
+            </form>
 
             <div class="coluna-pessoa__contagem">
                 <span>Tarefas feitas</span>
@@ -80,7 +99,7 @@
                 {% for t in f.tarefas.all %}
                 {% include "funcionarios/tarefa.html" %}
                 {% empty %}
-                <li class="coluna-pessoa__vazio">Nenhuma tarefa para esta pessoa.</li>
+                <li class="coluna-pessoa__vazio">Nenhuma tarefa para esta pessoa hoje.</li>
                 {% endfor %}
             </ul>
         </article>
@@ -100,6 +119,19 @@
             </ul>
         </article>
         {% endif %}
+
+        {% if proximos_dias %}
+        <article class="coluna-pessoa">
+            <header class="coluna-pessoa__cabecalho">
+                <h2 class="coluna-pessoa__nome">Próximos dias</h2>
+            </header>
+            <ul class="tarefas">
+                {% for t in proximos_dias %}
+                {% include "funcionarios/tarefa.html" with mostrar_pessoa=True %}
+                {% endfor %}
+            </ul>
+        </article>
+        {% endif %}
     </section>
 
     {% if form_tarefa %}
@@ -109,18 +141,14 @@
             <div class="modal__cabecalho">
                 <div>
                     <h2 class="modal__titulo" id="titulo-modal">Nova tarefa</h2>
-                    <p class="modal__subtitulo">Ela aparece na coluna da pessoa responsável.</p>
+                    <p class="modal__subtitulo">No dia escolhido, ela aparece para a pessoa responsável.</p>
                 </div>
                 <a href="{% url 'funcionarios' %}" class="modal__fechar" aria-label="Fechar">✕</a>
             </div>
 
             <div class="formulario__campos">
                 {% for campo in form_tarefa %}
-                <div class="campo{% if campo.errors %} campo--erro{% endif %}{% if campo.name == 'titulo' %} formulario__campo--largo{% endif %}">
-                    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-                    {{ campo }}
-                    {% for erro in campo.errors %}<p class="campo__erro">{{ erro }}</p>{% endfor %}
-                </div>
+                {% include "campo.html" with largos="titulo" %}
                 {% endfor %}
             </div>
 

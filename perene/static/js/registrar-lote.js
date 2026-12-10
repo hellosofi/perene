@@ -1,58 +1,59 @@
 // Registrar lote: atualiza a prévia "Como este lote vai aparecer" enquanto a pessoa preenche.
-// A regra é a mesma do Lote.situacao no models.py (sem o estoque mínimo, que depende dos outros lotes).
+// Quem calcula a situação é o servidor (previa_lote, em estoque/views.py).
 
 const previa = document.querySelector('.previa-lote');
 
 if (previa) {
-    const diasAlerta = Number(previa.dataset.diasAlerta);
-    const unidade = previa.dataset.unidade;
     const campoQuantidade = document.querySelector('[name=quantidade]');
     const campoValidade = document.querySelector('[name=validade]');
     const campoAvariado = document.querySelector('[name=avariado]');
     const detalhe = previa.querySelector('[data-previa-detalhe]');
     const etiqueta = previa.querySelector('[data-previa-situacao]');
+    let espera;
+    let pedido = 0;
+
+    const mostrarDetalhe = () => {
+        const partes = [];
+        if (campoQuantidade.value) partes.push(`${campoQuantidade.value} ${previa.dataset.unidade}`);
+        if (campoValidade.value) {
+            const [, mes, dia] = campoValidade.value.split('-');
+            partes.push(`validade ${dia}/${mes}`);
+        }
+        detalhe.textContent = partes.join(' · ') || 'Preencha a quantidade e a validade.';
+    };
+
+    const buscarSituacao = async () => {
+        const atual = ++pedido;
+        const dados = new URLSearchParams({
+            lote: previa.dataset.lote,
+            quantidade: campoQuantidade.value,
+            validade: campoValidade.value,
+        });
+        if (campoAvariado.checked) dados.set('avariado', 'on');
+
+        let resposta = {};
+        try {
+            const retorno = await fetch(`${previa.dataset.url}?${dados}`);
+            if (retorno.ok) resposta = await retorno.json();
+        } catch {
+            // sem internet ou sessão encerrada: fica sem etiqueta
+        }
+        if (atual !== pedido) return; // a pessoa já mudou outro campo
+
+        etiqueta.hidden = !resposta.situacao;
+        etiqueta.className = `etiqueta etiqueta--${resposta.situacao}`;
+        etiqueta.textContent = resposta.texto;
+    };
 
     const atualizar = () => {
-        const partes = [];
-        if (campoQuantidade.value) {
-            partes.push(`${campoQuantidade.value} ${unidade}`);
-        }
-
-        let situacao = 'ok';
-        let texto = 'sem validade';
-
-        if (campoValidade.value) {
-            const hoje = new Date();
-            hoje.setHours(0, 0, 0, 0);
-            const validade = new Date(`${campoValidade.value}T00:00`);
-            const dias = Math.round((validade - hoje) / 86400000);
-            partes.push(`vence ${validade.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`);
-
-            if (dias < 0) {
-                situacao = 'critico';
-                texto = `venceu há ${-dias} dia(s)`;
-            } else if (dias <= diasAlerta) {
-                situacao = 'atencao';
-                texto = dias === 0 ? 'vence hoje' : `vence em ${dias} dia(s)`;
-            } else {
-                texto = `vence em ${dias} dia(s)`;
-            }
-        }
-
-        if (campoAvariado.checked) {
-            situacao = 'critico';
-            texto = 'avariado';
-        }
-
-        const rotulos = { ok: 'Tudo certo', atencao: 'Atenção', critico: 'Crítico' };
-        detalhe.textContent = partes.length ? partes.join(' · ') : 'Preencha a quantidade e a validade.';
-        etiqueta.className = `etiqueta etiqueta--${situacao}`;
-        etiqueta.textContent = `${rotulos[situacao]} · ${texto}`;
+        mostrarDetalhe();
+        // espera a pessoa parar de digitar
+        clearTimeout(espera);
+        espera = setTimeout(buscarSituacao, 250);
     };
 
     [campoQuantidade, campoValidade, campoAvariado].forEach((campo) => {
         campo.addEventListener('input', atualizar);
-        campo.addEventListener('change', atualizar);
     });
     atualizar();
 }

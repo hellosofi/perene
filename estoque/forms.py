@@ -1,5 +1,5 @@
 from django import forms
-from .models import Lote, Produto
+from .models import Baixa, Lote, Produto
 
 class LoteForm(forms.ModelForm):
     class Meta:
@@ -14,10 +14,28 @@ class LoteForm(forms.ModelForm):
             'quantidade': 'Na unidade do cadastro do produto.',
         }
         widgets = {
-            'validade': forms.DateInput(attrs={'type': 'date'}),
+            'validade': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
             'local': forms.TextInput(attrs={'placeholder': 'Ex.: Balcão refrigerado 2'}),
             'observacao': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Ex.: embalagem amassada, chegou com atraso…'}),
         }
+
+
+class BaixaForm(forms.ModelForm):
+    class Meta:
+        model = Baixa
+        fields = ['quantidade', 'motivo']
+        labels = {'quantidade': 'Quantidade que saiu'}
+
+    def __init__(self, *args, lote, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.lote = lote
+
+    # não dá para tirar mais do que tem
+    def clean_quantidade(self):
+        quantidade = self.cleaned_data['quantidade']
+        if quantidade > self.lote.quantidade:
+            raise forms.ValidationError(f'Este lote só tem {self.lote.quantidade}.')
+        return quantidade
 
 
 class ProdutoForm(forms.ModelForm):

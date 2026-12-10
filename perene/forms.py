@@ -9,6 +9,7 @@ from .decorators import eh_gestor
 # perfil
 from django.db import transaction
 from .models import Mercado, Perfil
+from .utils import mercado_do_usuario
 
 User = get_user_model()
 
@@ -51,53 +52,79 @@ class _ComRequest:
 
 # login
 
-class LoginFuncionarioForm(_ComRequest, forms.Form):
+# aceita o nome de usuário ou o e-mail
+def buscar_conta(login):
+    return (User.objects.filter(username=login).first()
+            or User.objects.filter(email__iexact=login).first())
+
+
+# o que os dois logins têm em comum
+class _LoginBase(_ComRequest, forms.Form):
+    campo_login = ''  # nome do campo que identifica a pessoa
+    erro_login = ''
+
+    # cada login diz quem não pode entrar por ele
+    def conferir_conta(self, user):
+        raise NotImplementedError
+
+    def clean(self):
+        dados = super().clean()
+        login, senha = dados.get(self.campo_login), dados.get('senha')
+        if login and senha:
+            conta = buscar_conta(login)
+            user = authenticate(self.request, username=conta.get_username(), password=senha) if conta else None
+            if user is None:
+                raise forms.ValidationError(self.erro_login)
+            self.conferir_conta(user)
+            self.user = user
+        return dados
+
+
+class LoginFuncionarioForm(_LoginBase):
+    campo_login = 'email'
+    erro_login = 'E-mail ou senha incorretos.'
+
     email = forms.EmailField(
         label='E-mail',
         widget=forms.EmailInput(attrs={'autocomplete': 'email', 'autofocus': True}),
     )
     senha = campo_senha()
 
-    def clean(self):
-        dados = super().clean()
-        email, senha = dados.get('email'), dados.get('senha')
-        if email and senha:
-            alvo = User.objects.filter(email__iexact=email).first()
-            user = authenticate(self.request, username=alvo.get_username(), password=senha) if alvo else None
-            if user is None:
-                raise forms.ValidationError('E-mail ou senha incorretos.')
-            if eh_gestor(user):
-                raise forms.ValidationError('Esta conta é de gestor. Entre pelo login de gestor.')
-            self.user = user
-        return dados
+    def conferir_conta(self, user):
+        if eh_gestor(user):
+            raise forms.ValidationError('Esta conta é de gestor. Entre pelo login de gestor.')
+        if mercado_do_usuario(user) is None:
+            raise forms.ValidationError('Esta conta não tem mercado. Peça ajuda à equipe do Perene.')
 
 
-class LoginGestorForm(_ComRequest, forms.Form):
+class LoginGestorForm(_LoginBase):
+    campo_login = 'usuario'
+    erro_login = 'Usuário ou senha incorretos.'
+
     usuario = forms.CharField(
         label='Usuário ou e-mail',
         widget=forms.TextInput(attrs={'autocomplete': 'username', 'autofocus': True}),
     )
     senha = campo_senha()
 
-    def clean(self):
-        dados = super().clean()
-        usuario, senha = dados.get('usuario'), dados.get('senha')
-        if usuario and senha:
-            alvo = (User.objects.filter(username=usuario).first()
-                    or User.objects.filter(email__iexact=usuario).first())
-            user = authenticate(self.request, username=alvo.get_username(), password=senha) if alvo else None
-            if user is None:
-                raise forms.ValidationError('Usuário ou senha incorretos.')
-            if not user.is_staff:
-                raise forms.ValidationError('Esta conta não tem acesso de gestor. Entre pelo login de funcionário.')
-            self.user = user
-        return dados
+    def conferir_conta(self, user):
+        if not eh_gestor(user):
+            raise forms.ValidationError('Esta conta não é de gestor. Se você é funcionário, entre pelo login de funcionário.')
+
+
+# configurações
+
+class MercadoForm(forms.ModelForm):
+    class Meta:
+        model = Mercado
+        fields = ['nome', 'cidade']
+        labels = {'nome': 'Nome do mercado', 'cidade': 'Cidade (opcional)'}
 
 
 # cadastro
 
 class _CadastroBase(_ComRequest, forms.Form):
-    is_staff = False  # as subclasses definem o tipo de conta
+    is_staff = False  # só abre o admin; quem diz se é gestor é o Perfil.papel
 
     nome = forms.CharField(
         label='Nome',
@@ -151,7 +178,7 @@ class CadastroFuncionarioForm(_CadastroBase):
 
     def clean_codigo_mercado(self):
         codigo = self.cleaned_data['codigo_mercado'].strip().upper()
-        mercado = Mercado.objects.filter(codigo_convite=codigo).first()
+        mercado = Mercado.objects.filter(codigo_convite=codigo, demo=False).first()
         if mercado is None:
             raise forms.ValidationError('Código de mercado inválido.')
         self.mercado = mercado

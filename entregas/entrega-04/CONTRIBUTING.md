@@ -240,7 +240,7 @@ atualiza README com o código de convite do gestor
 
 - **Nunca** coloque no commit o `.env`, o `db.sqlite3`, a pasta `venv`/`.venv` ou a pasta `staticfiles` (já estão no `.gitignore`). Confira o `git status` antes de commitar.
 - Se uma senha, chave ou `DATABASE_URL` for enviada por engano, avise o grupo na hora: ela precisa ser trocada.
-- Se achar uma falha de segurança, **não abra issue pública**. Avise um mantenedor diretamente (contatos na seção "Nossa equipe" do [README](README.md)).
+- Se achar uma falha de segurança, **não abra issue pública**. Avise um mantenedor diretamente (contatos na seção "Nossa equipe" do [README](https://github.com/hellosofi/perene#colordarkseagreennossa-space-equipe-space-).
 
 ## Código de conduta
 
@@ -254,7 +254,7 @@ Comportamentos desrespeitosos podem levar à remoção de comentários, issues o
 
 ## Reconhecimento
 
-Toda contribuição conta, de uma vírgula corrigida a uma funcionalidade nova. Quem contribui aparece na seção "Nossa equipe" do [README](README.md) e no histórico do GitHub. Se você enviou uma contribuição e não foi citada, é só avisar.
+Toda contribuição conta, de uma vírgula corrigida a uma funcionalidade nova. Quem contribui aparece na seção "Nossa equipe" do [README](https://github.com/hellosofi/perene#colordarkseagreennossa-space-equipe-space-) e no histórico do GitHub.
 
 ## Quem mantém o projeto
 
@@ -262,11 +262,11 @@ O Perene é feito por estudantes da CESAR School, na disciplina de Fundamentos d
 
 João Gustavo Vieira Fernandes Pedrosa, Kauã Cardoso de Melo, Lunna de Aguiar Mendonça Morelato Moreno, Matheus Pinheiro Laurentino, Nara de Melo Santos, Sofia Carolina Santos Bezerra, Sabrina Rayanne, Nadla Gabriele, Maria Clara, Beatriz Aciolli e Guilherme Lôbo.
 
-Os e-mails de contato estão no [README](README.md).
+Os e-mails de contato estão no [README](https://github.com/hellosofi/perene#colordarkseagreennossa-space-equipe-space-).
 
 ## Onde pedir ajuda
 
 - **Dúvida sobre o código ou o projeto:** abra uma [issue](https://github.com/hellosofi/perene/issues) com a etiqueta de dúvida ou pergunte no grupo da equipe.
 - **Dúvida sobre as tarefas e o backlog:** [Jira do grupo](https://grupo-perene.atlassian.net).
-- **Entender o código:** veja os vídeos de explicação linkados na seção Entregas do [README](README.md).
+- **Entender o código:** veja os vídeos de explicação linkados na seção Entregas do [README](https://github.com/hellosofi/perene/tree/main#-entrega-04).
 - **Algo não funcionou na instalação:** mande a mensagem de erro completa na issue ou no grupo, que a gente ajuda.

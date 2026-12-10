@@ -115,6 +115,8 @@ http://127.0.0.1:8000/
 <img src="https://img.shields.io/badge/Jira-0052CC?style=for-the-badge&logo=jira&logoColor=white"/>
 <img src="https://img.shields.io/badge/Figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white"/>
 <img src="https://img.shields.io/badge/Claude-D97757?style=for-the-badge&logo=claude&logoColor=white"/>
+<img src="https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white"/>
+<img src="https://img.shields.io/badge/GitHub%20Issues-181717?style=for-the-badge&logo=github&logoColor=white"/>
 
 </div>
 
@@ -210,12 +212,12 @@ Bug Tracker:
 
 ![Quadro da Sprint 04 - Jira](entregas/entrega-04/media/Sprint04.png)
 
-Demonstração dos testes funcionando: [Youtube](https://youtu.be/4_ZjcAPhYnU)
-<br/>
-Explicação do código de testes: [Youtube](https://youtu.be/25dNDACrEQI)
+
+Explicação do código de testes: [Youtube](https://youtu.be/_dZU2IAFj5c) (com demonstração atualizada)
 <br/>
 Explicação das novas Histórias de Usuário no Django: [Youtube](https://www.youtube.com/watch?v=PFTf4dLnlbo)
-
+<br/>
+Demonstração das novas Histórias de Usuário no site: [Youtube](https://www.youtube.com/watch?v=H2Ux8ta9yok)
 
 ## ୭ 🧾 ​Como contribuir
 

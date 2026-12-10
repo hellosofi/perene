@@ -29,23 +29,24 @@ ENVIRONMENT = os.getenv('ENVIRONMENT')
 
 if ENVIRONMENT == 'development':
 	DEBUG = True
+	ALLOWED_HOSTS = ['*']  # no computador, aceita qualquer endereço (ex.: abrir pelo celular)
 else:
 	DEBUG = False
-	
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '*']
+	ALLOWED_HOSTS = ['perene.onrender.com', 'localhost', '127.0.0.1']  # se o endereço do site mudar, troque aqui
 
 
 # Application definition
 
 INSTALLED_APPS = [
     'perene',
-    'estoque', # <------
-    'funcionarios', # <--------
+    'estoque',
+    'funcionarios',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'whitenoise.runserver_nostatic',  # no runserver, o navegador sempre confere se o CSS mudou
     'django.contrib.staticfiles',
 ]
 
@@ -73,6 +74,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'perene.context_processors.notificacoes',
+                'perene.context_processors.pepe',
             ],
         },
     },

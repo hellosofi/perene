@@ -14,7 +14,7 @@
 <div class="visao">
 
     <header>
-        <h1>{{ saudacao }}, {{ user.first_name|default:user.username }}</h1>
+        <h1>{{ saudacao }}, {{ user.perfil.nome }}</h1>
         <p class="visao__subtitulo">{% now "l, j \d\e F" %} · veja o que precisa de atenção hoje.</p>
     </header>
 
@@ -40,7 +40,7 @@
                     <span class="indicador__numero">{{ criticos }}</span>
                     <span class="etiqueta etiqueta--critico">Crítico</span>
                 </div>
-                <span class="indicador__detalhe">Tire da prateleira e registre a perda ou a doação.</span>
+                <span class="indicador__detalhe">Tire da prateleira e não doe.</span>
             </div>
 
             <div class="indicador indicador--amarelo">
@@ -82,7 +82,10 @@
                     <p class="prioridade__titulo">{{ item.titulo }}</p>
                     {% if item.texto %}<p class="prioridade__texto">{{ item.texto }}</p>{% endif %}
                 </div>
+                {# a tela Equipe é só para gestores #}
+                {% if item.tom != 'equipe' or user.perfil.papel == 'gestor' %}
                 <a href="{{ item.url }}" class="prioridade__acao">{{ item.acao }} →</a>
+                {% endif %}
             </article>
             {% empty %}
             <p class="prioridades__vazio">Tudo em dia por aqui. 🌿</p>
@@ -102,7 +105,7 @@
                 <span class="casca__avatar" aria-hidden="true">{{ t.responsavel.iniciais|default:"—" }}</span>
                 <span>
                     <span class="tarefas-equipe__nome">{{ t.titulo }}</span>
-                    <span class="tarefas-equipe__hora">{% if t.horario %}até {{ t.horario|time:"H:i" }}{% else %}sem horário{% endif %}</span>
+                    <span class="tarefas-equipe__hora">{{ t.prazo }}</span>
                 </span>
             </div>
             {% empty %}
@@ -111,6 +114,8 @@
 
             {% if user.perfil.papel == 'gestor' %}
             <a href="{% url 'funcionarios' %}" class="tarefas-equipe__link">Ver todas as tarefas →</a>
+            {% elif user.perfil %}
+            <a href="{% url 'minhas_tarefas' %}" class="tarefas-equipe__link">Ver minhas tarefas →</a>
             {% endif %}
         </section>
     </div>
